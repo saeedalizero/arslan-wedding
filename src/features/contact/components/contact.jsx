@@ -70,7 +70,7 @@ export default function Contact() {
                 "transition-shadow duration-300",
               )}
             >
-              <h3 className="mb-4 text-base font-semibold text-gray-800">
+              <h3 className="mb-4 text-xl font-semibold text-gray-800">
                 {contact.label}
               </h3>
 
