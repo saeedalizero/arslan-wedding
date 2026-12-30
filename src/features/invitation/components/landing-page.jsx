@@ -60,6 +60,9 @@ const LandingPage = ({ onOpenInvitation }) => {
               "backdrop-blur-sm bg-white/50 p-6 sm:p-8 md:p-10 rounded-2xl border border-rose-100/50 shadow-xl",
             )}
           >
+            <p className={cn("font-serif text-xl text-rose-600 text-center mb-6")}>
+              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+            </p>
             {/* Top Decorative Line */}
             <div
               className={cn(
@@ -109,9 +112,12 @@ const LandingPage = ({ onOpenInvitation }) => {
                   )}
                 >
                   {config.groomName}
-                  <span className={cn("text-rose-400 mx-2 sm:mx-3")}>&</span>
-                  {config.brideName}
                 </h1>
+                {config.parentGroom && (
+                  <p className={cn("text-sm text-gray-500")}>
+                    Son of {config.parentGroom}
+                  </p>
+                )}
                 <div className={cn("h-px w-16 sm:w-24 mx-auto bg-rose-200")} />
               </div>
             </motion.div>
