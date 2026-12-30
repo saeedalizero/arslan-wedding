@@ -3,9 +3,7 @@ import Confetti from "@/components/ui/confetti";
 import Marquee from "@/components/ui/marquee";
 import { cn } from "@/lib/utils";
 import {
-  Calendar,
   Clock,
-  ChevronDown,
   User,
   MessageCircle,
   Send,
@@ -15,7 +13,7 @@ import {
   Loader2,
   AlertCircle,
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatEventDate } from "@/lib/format-event-date";
 import { useInvitation } from "@/features/invitation";
@@ -35,9 +33,6 @@ export default function Wishes() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [newWish, setNewWish] = useState("");
   const [guestName, setGuestName] = useState("");
-  const [attendance, setAttendance] = useState("");
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
   const [isNameFromInvitation, setIsNameFromInvitation] = useState(false);
   const [hasSubmittedWish, setHasSubmittedWish] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -71,29 +66,6 @@ export default function Wishes() {
     checkSubmissionStatus();
   }, [uid, guestName, isNameFromInvitation]);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen]);
-
-  const options = [
-    { value: "ATTENDING", label: t("wishes.attending") },
-    { value: "NOT_ATTENDING", label: t("wishes.notAttending") },
-    { value: "MAYBE", label: t("wishes.maybe") },
-  ];
-
   // Fetch wishes using React Query
   const {
     data: wishes = [],
@@ -124,7 +96,6 @@ export default function Wishes() {
         ]);
         // Reset form (keep guest name)
         setNewWish("");
-        setAttendance("");
         setHasSubmittedWish(true);
         setErrorMessage("");
         // Show confetti
@@ -166,7 +137,6 @@ export default function Wishes() {
     createWishMutation.mutate({
       name: guestName.trim(),
       message: newWish.trim(),
-      attendance: attendance || "MAYBE",
     });
   };
   const getAttendanceIcon = (status) => {
@@ -614,121 +584,6 @@ export default function Wishes() {
                         required
                       />
                     </div>
-                    <motion.div
-                      variants={fadeUp}
-                      initial="hidden"
-                      animate="visible"
-                      className={cn("space-y-2 relative")}
-                      ref={dropdownRef}
-                    >
-                      <div
-                        className={cn(
-                          "flex items-center space-x-2 text-gray-500 text-sm mb-1",
-                        )}
-                      >
-                        <Calendar className={cn("w-4 h-4")} />
-                        <label htmlFor="attendance-select">
-                          {t("wishes.attendanceLabel")}
-                        </label>
-                      </div>
-
-                      {/* Hidden select for accessibility */}
-                      <select
-                        id="attendance-select"
-                        name="attendance"
-                        value={attendance}
-                        onChange={(e) => setAttendance(e.target.value)}
-                        className={cn("sr-only")}
-                        aria-hidden="true"
-                      >
-                        <option value="">{t("wishes.attendancePlaceholder")}</option>
-                        {options.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-
-                      {/* Custom Select Button */}
-                      <button
-                        type="button"
-                        onClick={() => setIsOpen(!isOpen)}
-                        aria-label={t("wishes.attendanceLabel")}
-                        aria-expanded={isOpen}
-                        aria-controls="attendance-dropdown"
-                        className={cn(
-                          "w-full text-left flex items-center justify-between transition-all duration-200",
-                          componentStyles.inputs.default.radius,
-                          componentStyles.inputs.default.height,
-                          componentStyles.inputs.default.padding,
-                          componentStyles.inputs.default.border,
-                          componentStyles.inputs.default.background,
-                          componentStyles.inputs.default.focus,
-                          componentStyles.inputs.default.text,
-                        )}
-                      >
-                        <span
-                          className={
-                            attendance ? "text-gray-700" : "text-gray-400"
-                          }
-                        >
-                          {attendance
-                            ? options.find((opt) => opt.value === attendance)
-                                ?.label
-                            : t("wishes.attendancePlaceholder")}
-                        </span>
-                        <ChevronDown
-                          className={cn(
-                            "w-5 h-5 text-gray-400 transition-transform duration-200",
-                            isOpen ? "transform rotate-180" : "",
-                          )}
-                        />
-                      </button>
-
-                      {/* Dropdown Options */}
-                      <AnimatePresence>
-                        {isOpen && (
-                          <motion.div
-                            id="attendance-dropdown"
-                            role="listbox"
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className={cn(
-                              "absolute z-10 w-full mt-1 overflow-hidden",
-                              componentStyles.dropdowns.radius,
-                              componentStyles.dropdowns.border,
-                              componentStyles.dropdowns.background,
-                              componentStyles.dropdowns.shadow,
-                            )}
-                          >
-                            {options.map((option) => (
-                              <motion.button
-                                key={option.value}
-                                type="button"
-                                onClick={() => {
-                                  setAttendance(option.value);
-                                  setIsOpen(false);
-                                }}
-                                whileHover={{
-                                  backgroundColor: "rgb(255, 241, 242)",
-                                }}
-                                className={cn(
-                                  "w-full text-left transition-colors",
-                                  componentStyles.dropdowns.itemRadius,
-                                  componentStyles.dropdowns.itemPadding,
-                                  attendance === option.value
-                                    ? "bg-rose-50 text-rose-600"
-                                    : "text-gray-700 hover:bg-rose-50",
-                                )}
-                              >
-                                {option.label}
-                              </motion.button>
-                            ))}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
                     {/* Wish Textarea */}
                     <div className={cn("space-y-2")}>
                       <div
