@@ -45,6 +45,11 @@ document.documentElement.style.setProperty(
   typography.fonts.serif.family,
 );
 
+document.documentElement.style.setProperty(
+  "--font-script",
+  typography.fonts.script.family,
+);
+
 // Apply the full brand palette from colors.json as CSS custom properties.
 const rootStyles = document.documentElement.style;
 const toKebabCase = (value) =>

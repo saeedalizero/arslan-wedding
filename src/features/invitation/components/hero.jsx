@@ -169,8 +169,9 @@ export default function Hero() {
             <motion.h2
               variants={scaleIn}
               className={cn(
-                "text-5xl sm:text-6xl font-serif bg-clip-text text-transparent bg-gradient-to-r from-rose-600 to-pink-600 leading-tight",
+                "text-5xl sm:text-6xl bg-clip-text text-transparent bg-gradient-to-r from-rose-600 to-pink-600 leading-tight",
               )}
+              style={{ fontFamily: "var(--font-script)" }}
             >
               {config.groomName}
             </motion.h2>
