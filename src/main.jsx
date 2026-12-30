@@ -21,6 +21,27 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./app.jsx";
 import "./index.css";
 import { InvitationProvider } from "./features/invitation";
+import typography from "./config/typography.json";
+
+// Load font styles directly from the shared typography configuration.
+for (const font of Object.values(typography.fonts)) {
+  if (!document.querySelector(`link[href="${font.url}"]`)) {
+    const fontLink = document.createElement("link");
+    fontLink.rel = "stylesheet";
+    fontLink.href = font.url;
+    document.head.appendChild(fontLink);
+  }
+}
+
+// Keep the active font families in sync with typography.json.
+document.documentElement.style.setProperty(
+  "--font-sans",
+  typography.fonts.sans.family,
+);
+document.documentElement.style.setProperty(
+  "--font-serif",
+  typography.fonts.serif.family,
+);
 
 // Create a client
 const queryClient = new QueryClient({
