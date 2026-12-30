@@ -60,6 +60,9 @@ const LandingPage = ({ onOpenInvitation }) => {
               "backdrop-blur-sm bg-white/50 p-6 sm:p-8 md:p-10 rounded-2xl border border-rose-100/50 shadow-xl",
             )}
           >
+            <p className={cn("font-serif text-xl text-rose-600 text-center mb-6")}>
+              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+            </p>
             <div className={cn("text-center mb-6 space-y-2")}>
               <p className={cn("text-xs sm:text-sm uppercase tracking-[0.22em] text-rose-500 font-semibold")}>
                 The Wedding of
@@ -73,9 +76,6 @@ const LandingPage = ({ onOpenInvitation }) => {
                 </p>
               )}
             </div>
-            <p className={cn("font-serif text-xl text-rose-600 text-center mb-6")}>
-              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-            </p>
             {/* Top Decorative Line */}
             <div
               className={cn(
