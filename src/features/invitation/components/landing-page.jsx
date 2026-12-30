@@ -67,19 +67,24 @@ const LandingPage = ({ onOpenInvitation }) => {
               "transition-shadow duration-300",
             )}
           >
-            <p className={cn("font-serif text-xl text-rose-600 text-center mb-6")}>
+            <p className={cn("font-serif text-xl sm:text-2xl text-rose-600 text-center mb-6")}>
               بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
             </p>
-            <div className={cn("text-center mb-6 space-y-2")}>
-              <p className={cn("text-xs sm:text-sm uppercase tracking-[0.22em] text-rose-500 font-semibold")}>
-                The Wedding of
+            <div className={cn("text-center mb-6 space-y-3")}>
+              <p className={cn("text-gray-500 font-light italic text-base sm:text-lg")}>
+                The Wedding Of
               </p>
-              <h1 className={cn("font-serif text-3xl sm:text-4xl text-stone-800 leading-tight")}>
+              <h1
+                className={cn(
+                  "text-5xl sm:text-6xl bg-clip-text text-transparent bg-gradient-to-r from-rose-600 to-pink-600 leading-tight",
+                )}
+                style={{ fontFamily: "var(--font-script)" }}
+              >
                 {config.groomName}
               </h1>
               {config.parentGroom && (
-                <p className={cn("text-sm sm:text-base text-stone-500")}>
-                  Son of {config.parentGroom}
+                <p className={cn("text-gray-500 text-base sm:text-lg")}>
+                  Son of <span className={cn("text-rose-500")}>{config.parentGroom}</span>
                 </p>
               )}
             </div>

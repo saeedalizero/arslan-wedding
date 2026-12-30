@@ -179,7 +179,7 @@ export default function Hero() {
 
           {config.parentGroom && (
             <motion.p variants={fade} className={cn("text-gray-500 text-base sm:text-lg")}>
-              Son of <span className={cn("font-bold text-rose-500")}>{config.parentGroom}</span>
+              Son of <span className={cn("text-rose-500")}>{config.parentGroom}</span>
             </motion.p>
           )}
 
