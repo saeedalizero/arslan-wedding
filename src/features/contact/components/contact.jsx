@@ -3,6 +3,7 @@ import { Phone } from "lucide-react";
 import { motion } from "motion/react";
 import { useMotionPreset } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import componentStyles from "@/config/components.json";
 
 export default function Contact() {
   const config = useConfig();
