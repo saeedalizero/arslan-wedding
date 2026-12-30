@@ -16,6 +16,7 @@ import {
 import { formatEventDate } from "@/lib/format-event-date";
 import { useTranslation } from "@/lib/i18n";
 import { useMotionPreset } from "@/lib/motion";
+import componentStyles from "@/config/components.json";
 
 const Modal = ({ isOpen, onClose, children }) => {
   const fade = useMotionPreset("fade");
@@ -44,7 +45,12 @@ const Modal = ({ isOpen, onClose, children }) => {
           >
             <div
               className={cn(
-                "bg-white transform -translate-x-1/2 -translate-y-1/2 rounded-2xl p-6 shadow-2xl border border-gray-100",
+                componentStyles.modals.radius,
+                componentStyles.modals.padding,
+                componentStyles.modals.border,
+                componentStyles.modals.background,
+                componentStyles.modals.shadow,
+                "transform -translate-x-1/2 -translate-y-1/2",
               )}
             >
               {children}
@@ -155,7 +161,13 @@ END:VCALENDAR`;
     <div className={cn("relative")}>
       <motion.div
         className={cn(
-          "bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-4",
+          componentStyles.cards.radius,
+          componentStyles.cards.padding,
+          componentStyles.cards.border,
+          componentStyles.cards.background,
+          componentStyles.cards.shadow,
+          componentStyles.cards.hoverShadow,
+          "space-y-4 transition-shadow duration-300",
         )}
         variants={fadeUp}
         initial="hidden"
@@ -211,7 +223,15 @@ END:VCALENDAR`;
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             className={cn(
-              "w-full flex items-center justify-center gap-2 bg-white text-gray-700 px-4 py-3 rounded-xl border border-gray-200 hover:bg-rose-50 hover:border-rose-200 transition-colors text-sm font-semibold",
+              "w-full inline-flex items-center justify-center gap-2 transition-all duration-200",
+              componentStyles.buttons.secondary.radius,
+              componentStyles.buttons.secondary.height,
+              componentStyles.buttons.secondary.padding,
+              componentStyles.buttons.secondary.background,
+              componentStyles.buttons.secondary.border,
+              componentStyles.buttons.secondary.hover,
+              componentStyles.buttons.secondary.text,
+              componentStyles.buttons.secondary.active,
             )}
           >
             <ExternalLink className={cn("w-4 h-4 text-rose-500")} />
