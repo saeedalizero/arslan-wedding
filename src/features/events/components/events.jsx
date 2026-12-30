@@ -77,7 +77,7 @@ export default function Events() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className={cn("max-w-2xl mx-auto")}
+            className={cn("max-w-5xl mx-auto")}
           >
             <EventCards events={config.agenda} />
           </motion.div>
