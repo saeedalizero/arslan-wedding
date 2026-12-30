@@ -33,7 +33,7 @@ app.use(
 app.use("*", botOgMiddleware());
 
 app.onError((err, c) => {
-  console.error(`[Error] \${err.name}: \${err.message}`);
+  console.error(`[Error] ${err.name}: ${err.message}`);
   if (err instanceof AppError) {
     return c.json(
       { success: false, error: err.message, code: err.code },
