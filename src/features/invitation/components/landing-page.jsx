@@ -23,22 +23,22 @@ const LandingPage = ({ onOpenInvitation }) => {
       variants={fade}
       initial="hidden"
       animate="visible"
-      className={cn("min-h-screen relative overflow-hidden")}
+      className={cn("min-h-screen relative overflow-hidden bg-[#fdfbf7]")}
     >
       {/* Decorative Background */}
       <div
         className={cn(
-          "absolute inset-0 bg-gradient-to-b from-white via-rose-50/30 to-white",
+          "absolute inset-0 bg-gradient-to-b from-[#fdfbf7] via-white to-[#fdfbf7]",
         )}
       />
       <div
         className={cn(
-          "absolute top-0 right-0 w-64 h-64 md:w-96 md:h-96 bg-rose-100/20 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2",
+          "absolute top-0 right-0 w-64 h-64 md:w-96 md:h-96 bg-rose-100/30 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2",
         )}
       />
       <div
         className={cn(
-          "absolute bottom-0 left-0 w-64 h-64 md:w-96 md:h-96 bg-pink-100/20 rounded-full blur-3xl -translate-x-1/2 translate-y-1/2",
+          "absolute bottom-0 left-0 w-64 h-64 md:w-96 md:h-96 bg-rose-100/30 rounded-full blur-3xl -translate-x-1/2 translate-y-1/2",
         )}
       />
 
@@ -57,7 +57,7 @@ const LandingPage = ({ onOpenInvitation }) => {
           {/* Card Container */}
           <div
             className={cn(
-              "backdrop-blur-sm bg-white/50 p-6 sm:p-8 md:p-10 rounded-2xl border border-rose-100/50 shadow-xl",
+              "bg-white p-6 sm:p-8 md:p-10 rounded-2xl border border-stone-200 shadow-xl",
             )}
           >
             <p className={cn("font-serif text-xl text-rose-600 text-center mb-6")}>
@@ -67,11 +67,11 @@ const LandingPage = ({ onOpenInvitation }) => {
               <p className={cn("text-xs sm:text-sm uppercase tracking-[0.22em] text-rose-500 font-semibold")}>
                 The Wedding of
               </p>
-              <h1 className={cn("font-serif text-3xl sm:text-4xl text-gray-800 leading-tight")}>
+              <h1 className={cn("font-serif text-3xl sm:text-4xl text-stone-800 leading-tight")}>
                 {config.groomName}
               </h1>
               {config.parentGroom && (
-                <p className={cn("text-sm sm:text-base text-gray-500")}>
+                <p className={cn("text-sm sm:text-base text-stone-500")}>
                   Son of {config.parentGroom}
                 </p>
               )}
@@ -82,9 +82,9 @@ const LandingPage = ({ onOpenInvitation }) => {
                 "flex items-center justify-center gap-3 mb-6 sm:mb-8",
               )}
             >
-              <div className={cn("h-px w-12 sm:w-16 bg-rose-200/50")} />
-              <div className={cn("w-2 h-2 rounded-full bg-rose-300")} />
-              <div className={cn("h-px w-12 sm:w-16 bg-rose-200/50")} />
+              <div className={cn("h-px w-12 sm:w-16 bg-rose-200/70")} />
+              <div className={cn("w-2 h-2 rounded-full bg-rose-400")} />
+              <div className={cn("h-px w-12 sm:w-16 bg-rose-200/70")} />
             </div>
 
             {/* Date and Time */}
@@ -94,22 +94,22 @@ const LandingPage = ({ onOpenInvitation }) => {
             >
               <div
                 className={cn(
-                  "inline-flex flex-col items-center space-y-1 bg-white/80 px-4 sm:px-6 py-2 sm:py-3 rounded-xl",
+                  "inline-flex flex-col items-center space-y-1 bg-stone-50 px-4 sm:px-6 py-2 sm:py-3 rounded-xl",
                 )}
               >
-                <Calendar className={cn("w-5 h-5 text-rose-400")} />
-                <p className={cn("text-gray-700 font-medium")}>
+                <Calendar className={cn("w-5 h-5 text-rose-500")} />
+                <p className={cn("text-stone-700 font-medium")}>
                   {formatEventDate(config.date)}
                 </p>
               </div>
 
               <div
                 className={cn(
-                  "inline-flex flex-col items-center space-y-1 bg-white/80 px-4 sm:px-6 py-2 sm:py-3 rounded-xl",
+                  "inline-flex flex-col items-center space-y-1 bg-stone-50 px-4 sm:px-6 py-2 sm:py-3 rounded-xl",
                 )}
               >
-                <Clock className={cn("w-5 h-5 text-rose-400")} />
-                <p className={cn("text-gray-700 font-medium")}>{config.time}</p>
+                <Clock className={cn("w-5 h-5 text-rose-500")} />
+                <p className={cn("text-stone-700 font-medium")}>{config.time}</p>
               </div>
             </motion.div>
 
@@ -122,7 +122,7 @@ const LandingPage = ({ onOpenInvitation }) => {
                 whileTap={{ scale: 0.98 }}
                 onClick={onOpenInvitation}
                 className={cn(
-                  "group relative w-full bg-rose-500 text-white px-6 py-3 sm:px-8 sm:py-3 rounded-xl font-medium shadow-lg hover:bg-rose-600 transition-all duration-200",
+                  "group relative w-full bg-rose-500 text-white px-6 py-3 sm:px-8 sm:py-3 rounded-xl font-medium shadow-lg shadow-rose-500/20 hover:bg-rose-600 transition-all duration-200",
                 )}
               >
                 <span
