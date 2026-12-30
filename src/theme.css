@@ -11,6 +11,14 @@
   --card-foreground: #1c1917;
   --popover: #ffffff;
   --popover-foreground: #1c1917;
+  --primary-hover: #e11d48;
+  --secondary-hover: #e7e5e4;
+  --destructive-hover: #881337;
+  --success-hover: #059669;
+  --warning: #f59e0b;
+  --warning-foreground: #1c1917;
+  --info: #3b82f6;
+  --info-foreground: #ffffff;
 
   --primary: #f43f5e;
   --primary-foreground: #ffffff;
@@ -145,9 +153,9 @@
 
 /* The actual invitation page is a white canvas inside the cream page shell. */
 .canvas {
-  --background: #ffffff;
-  --card: #ffffff;
-  --popover: #ffffff;
+  --background: var(--background-canvas, #ffffff);
+  --card: var(--background-card, #ffffff);
+  --popover: var(--background-card, #ffffff);
 }
 
 /* Dark palette retained for future dark-mode use. */
