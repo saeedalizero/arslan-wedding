@@ -1,6 +1,5 @@
-import { useState, useEffect } from "react";
+
 import { motion, AnimatePresence } from "motion/react";
-import { Music, PauseCircle, PlayCircle } from "lucide-react";
 import { useConfig } from "@/features/invitation/hooks/use-config";
 import BottomBar from "@/components/layout/bottom-bar";
 import { useMotionPreset } from "@/lib/motion";
@@ -16,28 +15,8 @@ import { cn } from "@/lib/utils";
  * @param {boolean} props.audioControls.isPlaying - Whether audio is playing
  * @param {Function} props.audioControls.toggle - Toggle audio play/pause
  */
-const Layout = ({ children, audioControls }) => {
-  const config = useConfig();
-  const [showToast, setShowToast] = useState(false);
+const Layout = ({ children }) => {
   const fade = useMotionPreset("fade");
-  const fadeUp = useMotionPreset("fadeUp");
-  const scaleIn = useMotionPreset("scaleIn");
-
-  const { isPlaying, toggle } = audioControls || {};
-
-  // Show toast when audio starts playing
-  useEffect(() => {
-    if (isPlaying) {
-      setShowToast(true);
-      const timer = setTimeout(
-        () => setShowToast(false),
-        config.audio?.toastDuration || 3000,
-      );
-      return () => clearTimeout(timer);
-    } else {
-      setShowToast(false);
-    }
-  }, [isPlaying, config.audio?.toastDuration]);
 
   return (
     <div
@@ -53,64 +32,11 @@ const Layout = ({ children, audioControls }) => {
         initial="hidden"
         animate="visible"
       >
-        {/* Music Control Button with Status Indicator */}
-        {toggle && (
-          <motion.button
-            variants={scaleIn}
-            initial="hidden"
-            animate="visible"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={toggle}
-            className={cn(
-              "absolute top-4 right-4 z-50 bg-white/90 backdrop-blur-sm p-3 rounded-full shadow-lg border border-rose-100/70",
-            )}
-          >
-            {isPlaying ? (
-              <div className={cn("relative")}>
-                <PauseCircle className={cn("w-6 h-6 text-rose-500")} />
-                <span
-                  className={cn(
-                    "absolute -top-1 -right-1 w-2 h-2 bg-emerald-500 rounded-full animate-pulse",
-                  )}
-                />
-              </div>
-            ) : (
-              <PlayCircle className={cn("w-6 h-6 text-rose-500")} />
-            )}
-          </motion.button>
-        )}
-
         <main className={cn("relative h-full w-full pb-[100px] bg-white")}>
           {children}
         </main>
         <BottomBar />
 
-        {/* Music Info Toast */}
-        <AnimatePresence>
-          {showToast && (
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className={cn(
-                "fixed bottom-24 left-1/2 -translate-x-1/2 z-50",
-              )}
-            >
-              <div
-                className={cn(
-                  "bg-stone-900/90 text-white px-4 py-2 rounded-full backdrop-blur-sm flex items-center space-x-2",
-                )}
-              >
-                <Music className={cn("w-4 h-4 animate-pulse")} />
-                <span className={cn("text-sm whitespace-nowrap")}>
-                  {config.audio?.title || "Background Music"}
-                </span>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </motion.div>
     </div>
   );
