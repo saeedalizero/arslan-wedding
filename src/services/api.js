@@ -32,16 +32,12 @@ export async function fetchWishes(uid, options = {}) {
 export async function createWish(uid, wishData) {
   if (!supabase) throw new Error("Wishes are not configured yet.");
 
-  const { data, error } = await supabase
-    .from("wishes")
-    .insert({
-      invitation_uid: uid,
-      name: wishData.name,
-      message: wishData.message,
-      attendance: wishData.attendance || "MAYBE",
-    })
-    .select("id, name, message, attendance, created_at")
-    .single();
+  const { error } = await supabase.from("wishes").insert({
+    invitation_uid: uid,
+    name: wishData.name,
+    message: wishData.message,
+    attendance: wishData.attendance || "MAYBE",
+  });
 
   if (error) {
     const requestError = new Error(
@@ -53,7 +49,7 @@ export async function createWish(uid, wishData) {
     throw requestError;
   }
 
-  return { success: true, data };
+  return { success: true, data: wishData };
 }
 
 /**
