@@ -17,23 +17,39 @@ import { AppError } from "./lib/errors.js";
 const app = new Hono();
 const api = new Hono();
 
+app.get("/health", (c) =>
+  c.json({ success: true, service: "arslan-wedding-api" }),
+);
+
 app.use("*", logger());
-app.use("*", cors({
-  origin: ["*"],
-  allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-  allowHeaders: ["Content-Type", "Authorization"],
-}));
+app.use(
+  "*",
+  cors({
+    origin: ["*"],
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 app.use("*", botOgMiddleware());
 
 app.onError((err, c) => {
-  console.error(`[Error] ${err.name}: ${err.message}`);
+  console.error(\`[Error] \${err.name}: \${err.message}\`);
   if (err instanceof AppError) {
-    return c.json({ success: false, error: err.message, code: err.code }, err.status);
+    return c.json(
+      { success: false, error: err.message, code: err.code },
+      err.status,
+    );
   }
   if (err.name === "ZodError") {
-    return c.json({ success: false, error: "Validation failed", details: err.errors }, 400);
+    return c.json(
+      { success: false, error: "Validation failed", details: err.errors },
+      400,
+    );
   }
-  return c.json({ success: false, error: "Internal server error" }, 500);
+  return c.json(
+    { success: false, error: "Internal server error" },
+    500,
+  );
 });
 
 api.route("/invitation", invitationRoutes);
@@ -45,13 +61,13 @@ api.get("/:uid/stats", zValidator("param", uidParamSchema), async (c) => {
   try {
     const pool = await getDbClient(c);
     const result = await pool.query(
-      `SELECT
+      \`SELECT
           COUNT(*) FILTER (WHERE attendance = 'ATTENDING') as attending,
           COUNT(*) FILTER (WHERE attendance = 'NOT_ATTENDING') as not_attending,
           COUNT(*) FILTER (WHERE attendance = 'MAYBE') as maybe,
           COUNT(*) as total
        FROM wishes
-       WHERE invitation_uid = $1`,
+       WHERE invitation_uid = $1\`,
       [uid],
     );
     return c.json({ success: true, data: result.rows[0] });
@@ -63,4 +79,5 @@ api.get("/:uid/stats", zValidator("param", uidParamSchema), async (c) => {
 
 app.route("/og", ogRoutes);
 app.route("/api", api);
+
 export default app;

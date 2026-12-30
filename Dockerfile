@@ -6,6 +6,6 @@ RUN bun install --frozen-lockfile
 
 COPY . .
 
-EXPOSE 5173 3000
+EXPOSE 3000
 
-CMD ["bun", "run", "dev"]
+CMD ["bun", "run", "server"]

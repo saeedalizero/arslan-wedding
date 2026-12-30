@@ -85,23 +85,41 @@ Do not commit your real `.env` file or database credentials. Keep secrets in you
 
 ## Admin Wishes Dashboard
 
-The private moderation page is available at `/admin`. It supports password-protected sign-in, All/Unread/Read filters, and Show/Hide controls. New wishes remain hidden from the public wishes section until approved with **Show**. Choosing either Show or Hide marks a wish as read.
+The private moderation page is available at \`/admin\`. It supports password-protected sign-in, All/Unread/Read filters, and Show/Hide controls. New wishes remain hidden from the public wishes section until approved with **Show**. Choosing either Show or Hide marks a wish as read.
 
-The password is checked by the API server and is not included in the frontend bundle. Configure these values in the backend hosting provider's environment settings:
+### 1. Create the database
 
-- `ADMIN_PASSWORD`: the admin password.
-- `ADMIN_SESSION_SECRET`: a long random secret (at least 32 characters) used to sign short-lived admin sessions.
-- `DATABASE_URL`: the PostgreSQL connection string.
+Create a free PostgreSQL project on [Neon](https://neon.com/). Copy its connection string from the **Connect** dialog. Use the pooled connection string if Neon offers that option.
 
-For the GitHub Pages build, add a repository variable named `VITE_API_URL` containing the HTTPS base URL of the deployed API. The workflow sets `VITE_INVITATION_UID=arslan-wedding` for this invitation. The API database must already contain the matching invitation and the project's existing invitation/wishes schema.
+Open Neon's **SQL Editor** and run these repository SQL files in this exact order:
 
-Apply the wish moderation migration to the existing database before using the dashboard:
+1. \`src/server/db/migrations/000-initial-wishes-schema.sql\`
+2. \`src/server/db/migrations/001-add-unique-wish-constraint.sql\`
+3. \`src/server/db/migrations/002-add-wish-moderation.sql\`
 
-```bash
-psql "$DATABASE_URL" -f src/server/db/migrations/002-add-wish-moderation.sql
-```
+The first migration creates the tables and adds the \`arslan-wedding\` invitation record. The later migrations add the one-wish-per-guest rule and moderation fields.
 
-The API server must be deployed separately from GitHub Pages. GitHub Pages hosts static files only; it cannot run the Hono API or connect directly to PostgreSQL. Use HTTPS for the API URL. Do not put `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, or database credentials in frontend variables or commit them to the repository.
+### 2. Deploy the API on Render
+
+1. Create a [Render](https://render.com/) account and choose **New → Web Service**.
+2. Connect this GitHub repository, select the \`main\` branch, and choose **Docker** as the runtime.
+3. The repository Dockerfile starts the API server. Set the health check path to \`/health\`.
+4. In **Environment**, add these variables:
+   - \`DATABASE_URL\`: the connection string copied from Neon.
+   - \`ADMIN_PASSWORD\`: the admin password you want to use.
+   - \`ADMIN_SESSION_SECRET\`: a private random value at least 32 characters long. Do not reuse the admin password.
+5. Deploy the service. Open \`https://YOUR-SERVICE.onrender.com/health\`; it should return a JSON success response. Copy the service's HTTPS base URL.
+
+### 3. Connect GitHub Pages to the API
+
+1. Open this GitHub repository's **Settings → Secrets and variables → Actions → Variables**.
+2. Create a repository variable named \`VITE_API_URL\`.
+3. Set its value to the Render HTTPS base URL, without a trailing slash. This URL is public configuration, not a secret.
+4. Open **Actions → Build and deploy wedding invitation → Run workflow** and run it on \`main\`, or push a new commit.
+
+The GitHub Pages build will include the API URL and the fixed invitation ID \`arslan-wedding\`. Open \`/admin\` on the live site to sign in. The password and database connection string must stay only in Render's backend environment settings, never in GitHub Actions variables or frontend code.
+
+Render's free web services spin down after 15 minutes without traffic and can take about a minute to start again. Neon Free also suspends inactive compute after 5 minutes, so the first request can be slower. These free tiers are suitable for trying out a personal project, but are not guaranteed always-on production hosting.
 
 ## Build for Production
 

@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    command: bun run dev
     ports:
       - "5173:5173"
       - "3000:3000"
@@ -11,6 +12,7 @@ services:
       - /app/node_modules
     environment:
       - VITE_API_URL=http://localhost:3000
+      - VITE_INVITATION_UID=arslan-wedding
       - DATABASE_URL=postgresql://sakeenah:sakeenah@db:5432/sakeenah
       - PORT=3000
     depends_on:
