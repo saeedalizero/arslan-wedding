@@ -115,8 +115,30 @@
   * {
     @apply border-border;
   }
+
+  html,
+  body {
+    font-family: "Outfit", sans-serif;
+  }
+
   body {
     @apply bg-background text-foreground;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Instrument Serif", serif;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: "Outfit", sans-serif;
   }
 }
 
