@@ -170,14 +170,16 @@ export default function Hero() {
           </motion.p>
 
           <div className={cn("space-y-4")}>
-            <motion.p
-              variants={fade}
-              className={cn(
-                "text-gray-500 font-light italic text-base sm:text-lg",
-              )}
-            >
-              {t("hero.marriageTitle")}
-            </motion.p>
+            {t("hero.marriageTitle") && (
+              <motion.p
+                variants={fade}
+                className={cn(
+                  "text-gray-500 font-light italic text-base sm:text-lg",
+                )}
+              >
+                {t("hero.marriageTitle")}
+              </motion.p>
+            )}
             <motion.h2
               variants={scaleIn}
               className={cn(
@@ -271,9 +273,11 @@ export default function Hero() {
                   <p className={cn("text-gray-500 font-serif italic text-sm")}>
                     {t("hero.guestGreeting")}
                   </p>
-                  <p className={cn("text-gray-600 font-medium text-sm")}>
-                    {t("hero.guestSalutation")}
-                  </p>
+                  {t("hero.guestSalutation") && (
+                    <p className={cn("text-gray-600 font-medium text-sm")}>
+                      {t("hero.guestSalutation")}
+                    </p>
+                  )}
                   <p className={cn("text-rose-500 font-semibold text-lg")}>
                     {guestName || t("hero.guestFallback")}
                   </p>
