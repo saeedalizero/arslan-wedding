@@ -60,6 +60,19 @@ const LandingPage = ({ onOpenInvitation }) => {
               "backdrop-blur-sm bg-white/50 p-6 sm:p-8 md:p-10 rounded-2xl border border-rose-100/50 shadow-xl",
             )}
           >
+            <div className={cn("text-center mb-6 space-y-2")}>
+              <p className={cn("text-xs sm:text-sm uppercase tracking-[0.22em] text-rose-500 font-semibold")}>
+                The Wedding of
+              </p>
+              <h1 className={cn("font-serif text-3xl sm:text-4xl text-gray-800 leading-tight")}>
+                {config.groomName}
+              </h1>
+              {config.parentGroom && (
+                <p className={cn("text-sm sm:text-base text-gray-500")}>
+                  Son of {config.parentGroom}
+                </p>
+              )}
+            </div>
             <p className={cn("font-serif text-xl text-rose-600 text-center mb-6")}>
               بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
             </p>
@@ -100,27 +113,7 @@ const LandingPage = ({ onOpenInvitation }) => {
               </div>
             </motion.div>
 
-            {/* Couple Names */}
-            <motion.div
-              variants={fadeUp}
-              className={cn("text-center space-y-4")}
-            >
-              <div className={cn("space-y-2")}>
-                <h1
-                  className={cn(
-                    "text-3xl sm:text-4xl md:text-5xl font-serif text-gray-800 leading-tight",
-                  )}
-                >
-                  {config.groomName}
-                </h1>
-                {config.parentGroom && (
-                  <p className={cn("text-sm text-gray-500")}>
-                    Son of {config.parentGroom}
-                  </p>
-                )}
-                <div className={cn("h-px w-16 sm:w-24 mx-auto bg-rose-200")} />
-              </div>
-            </motion.div>
+            <div className={cn("h-px w-16 sm:w-24 mx-auto bg-rose-200 mb-2")} />
 
             {/* Open Invitation Button */}
             <motion.div variants={fadeUp} className={cn("mt-6 sm:mt-8")}>
