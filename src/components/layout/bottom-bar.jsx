@@ -57,8 +57,6 @@ const BottomBar = () => {
       }
     });
 
-    // Short final sections may never cross an IntersectionObserver threshold
-    // near the document bottom. Explicitly activate the last nav item there.
     const pageBottom =
       window.innerHeight + window.scrollY >=
       document.documentElement.scrollHeight - 12;
@@ -111,7 +109,7 @@ const BottomBar = () => {
   return (
     <div className="pointer-events-none fixed bottom-4 left-0 right-0 z-50 flex justify-center px-3">
       <motion.div
-        className="pointer-events-auto w-full max-w-[430px]"
+        className="pointer-events-auto w-auto max-w-full"
         initial={reduceMotion ? { opacity: 0 } : { y: 100, opacity: 0 }}
         animate={reduceMotion ? { opacity: 1 } : { y: 0, opacity: 1 }}
         transition={
@@ -123,16 +121,13 @@ const BottomBar = () => {
         <nav
           aria-label="Main navigation"
           className={cn(
-            "grid w-full items-center gap-1 backdrop-blur-md",
+            "flex w-auto items-center gap-0.5 backdrop-blur-md px-1.5 py-2 sm:gap-1 sm:px-3",
             componentStyles.navigation.mobileBar.radius,
             componentStyles.navigation.mobileBar.padding,
             componentStyles.navigation.mobileBar.border,
             componentStyles.navigation.mobileBar.background,
             componentStyles.navigation.mobileBar.shadow,
           )}
-          style={{
-            gridTemplateColumns: `repeat(${menuItems.length}, minmax(0, 1fr))`,
-          }}
         >
           {menuItems.map((item) => (
             <motion.a
@@ -141,7 +136,7 @@ const BottomBar = () => {
               aria-label={t(item.labelKey)}
               aria-current={active === item.id ? "location" : undefined}
               className={cn(
-                "flex h-[52px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 transition-all duration-300",
+                "flex h-[48px] w-[64px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-all duration-300 sm:h-[48px] sm:w-[76px]",
                 active === item.id
                   ? "-translate-y-0.5 bg-rose-500/5 text-rose-500"
                   : "text-stone-400 hover:bg-stone-50/80",
