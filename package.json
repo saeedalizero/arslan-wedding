@@ -1,12 +1,12 @@
 {
-  "name": "sakeenah",
-  "description": "Modern Islamic wedding invitation platform with multi-tenant architecture",
+  "name": "arslan-wedding-invitation",
+  "description": "Wedding invitation website for Arslan Ali and family",
   "version": "2.2.1",
-  "author": "mrofisr",
+  "author": "Saeed Ali",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sakeenah-wedding/template.git"
+    "url": "https://github.com/saeedalizero/arslan-wedding.git"
   },
   "keywords": [
     "wedding",

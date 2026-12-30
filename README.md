@@ -13,14 +13,14 @@ All events take place from **6:00 PM to 10:00 PM (Pakistan Standard Time, PKT / 
 | Event | Date | Venue | Address | Directions |
 |---|---|---|---|---|
 | **Mehndi** | Thursday, 21 January 2027 | BAAGH-E-NAZZ MARQUEE | PURANA KAHNA, LAHORE, PAKISTAN | [Open in Google Maps](https://maps.app.goo.gl/YzvnWgGpycEZoBoq5) |
-| **Baraat** | Friday, 22 January 2027 | SULTAN MARRIAGE HALL | QAINCHI AMER SIDHU, LAHORE, PAKISTAN | [Open in Google Maps](https://maps.app.goo.gl/YzvnWgGpycEZoBoq5) |
+| **Baraat** | Friday, 22 January 2027 | SULTAN BANQUET HALL | QAINCHI AMER SIDHU, LAHORE, PAKISTAN | [Open in Google Maps](https://maps.app.goo.gl/7oxEJt4PFiVestXT6) |
 | **Walima** | Saturday, 23 January 2027 | RAEES PALACE BY SIDDIQUE SONS | Elite Town Near Kahna, Main Lahore–Kasur Road, Lahore, Pakistan | [Open in Google Maps](https://maps.app.goo.gl/WvQw3yNDTdwaAjfq9) |
 
 ## Invitation website
 
 **Live website:** [https://saeedalizero.github.io/arslan-wedding/](https://saeedalizero.github.io/arslan-wedding/)
 
-The website includes the wedding invitation, a countdown to the first celebration, the three-event schedule, venue directions, and a contact section. Contact numbers are provided on the website only and are intentionally not listed in this README.
+The website includes the invitation cover, wedding countdown, three-event schedule, venue directions, background music, wishes section, and contact section. Wish submission is currently marked as under development on the static website.
 
 ## Run locally
 
