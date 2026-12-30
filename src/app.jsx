@@ -20,7 +20,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { useInvitation } from "@/features/invitation";
 import { AdminPage } from "@/features/admin";
 import { useMeta } from "@/hooks/use-meta";
-import { useAudio } from "@/hooks/use-audio";
 import staticConfig from "@/config/config";
 import { LanguageProvider } from "@/lib/i18n";
 import { useMotionPreset } from "@/lib/motion";
@@ -39,13 +38,7 @@ function App() {
   const pageExit = useMotionPreset("pageExit");
 
   const activeConfig = config || staticConfig.data;
-  const audioControls = useAudio({
-    src: activeConfig?.audio?.src || "/audio/fulfilling-humming.mp3",
-    loop: activeConfig?.audio?.loop !== false,
-  });
-
-  const handleOpenInvitation = async () => {
-    await audioControls.play();
+  const handleOpenInvitation = () => {
     setIsInvitationOpen(true);
   };
 
@@ -116,7 +109,7 @@ function App() {
             </motion.div>
           ) : (
             <motion.div key="main" variants={pageEnter} initial="hidden" animate="visible" exit={pageExit}>
-              <Layout audioControls={audioControls}>
+              <Layout>
                 <MainContent />
               </Layout>
             </motion.div>
