@@ -83,6 +83,26 @@ Configure the values for your environment:
 
 Do not commit your real `.env` file or database credentials. Keep secrets in your hosting provider's environment-variable settings.
 
+## Admin Wishes Dashboard
+
+The private moderation page is available at `/admin`. It supports password-protected sign-in, All/Unread/Read filters, and Show/Hide controls. New wishes remain hidden from the public wishes section until approved with **Show**. Choosing either Show or Hide marks a wish as read.
+
+The password is checked by the API server and is not included in the frontend bundle. Configure these values in the backend hosting provider's environment settings:
+
+- `ADMIN_PASSWORD`: the admin password.
+- `ADMIN_SESSION_SECRET`: a long random secret (at least 32 characters) used to sign short-lived admin sessions.
+- `DATABASE_URL`: the PostgreSQL connection string.
+
+For the GitHub Pages build, add a repository variable named `VITE_API_URL` containing the HTTPS base URL of the deployed API. The workflow sets `VITE_INVITATION_UID=arslan-wedding` for this invitation. The API database must already contain the matching invitation and the project's existing invitation/wishes schema.
+
+Apply the wish moderation migration to the existing database before using the dashboard:
+
+```bash
+psql "$DATABASE_URL" -f src/server/db/migrations/002-add-wish-moderation.sql
+```
+
+The API server must be deployed separately from GitHub Pages. GitHub Pages hosts static files only; it cannot run the Hono API or connect directly to PostgreSQL. Use HTTPS for the API URL. Do not put `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, or database credentials in frontend variables or commit them to the repository.
+
 ## Build for Production
 
 Create an optimized static build:

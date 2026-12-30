@@ -4,7 +4,6 @@ import Marquee from "@/components/ui/marquee";
 import { cn } from "@/lib/utils";
 import {
   Clock,
-  User,
   MessageCircle,
   Send,
   CheckCircle,
@@ -37,8 +36,8 @@ export default function Wishes() {
   const [hasSubmittedWish, setHasSubmittedWish] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedWish, setSelectedWish] = useState(null);
+  const apiEnabled = Boolean(import.meta.env.VITE_API_URL);
 
-  // Get guest name from localStorage
   useEffect(() => {
     const storedGuestName = getGuestName();
     if (storedGuestName) {
@@ -47,98 +46,67 @@ export default function Wishes() {
     }
   }, []);
 
-  // Check if guest has already submitted a wish
   useEffect(() => {
     const checkSubmissionStatus = async () => {
-      if (uid && guestName && isNameFromInvitation) {
+      if (apiEnabled && uid && guestName && isNameFromInvitation) {
         try {
           const response = await checkWishSubmitted(uid, guestName);
-          if (response.success && response.hasSubmitted) {
-            setHasSubmittedWish(true);
-          }
+          if (response.success && response.hasSubmitted) setHasSubmittedWish(true);
         } catch (error) {
           console.error("Error checking wish status:", error);
-          // Don't show error to user, just let them try to submit
         }
       }
     };
-
     checkSubmissionStatus();
-  }, [uid, guestName, isNameFromInvitation]);
+  }, [apiEnabled, uid, guestName, isNameFromInvitation]);
 
-  // Fetch wishes using React Query
-  const {
-    data: wishes = [],
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: wishes = [], isLoading, error } = useQuery({
     queryKey: ["wishes", uid],
     queryFn: async () => {
       const response = await fetchWishes(uid);
-      if (response.success) {
-        return response.data;
-      }
+      if (response.success) return response.data;
       throw new Error(t("wishes.failedLoad"));
     },
-    enabled: !!uid,
-    staleTime: 30 * 1000, // 30 seconds
+    enabled: apiEnabled && !!uid,
+    staleTime: 30 * 1000,
   });
 
-  // Mutation for creating wishes
   const createWishMutation = useMutation({
     mutationFn: (wishData) => createWish(uid, wishData),
     onSuccess: (response) => {
       if (response.success) {
-        // Optimistically update the cache
-        queryClient.setQueryData(["wishes", uid], (old = []) => [
-          response.data,
-          ...old,
-        ]);
-        // Reset form (keep guest name)
+        queryClient.setQueryData(["wishes", uid], (old = []) => old);
         setNewWish("");
         setHasSubmittedWish(true);
         setErrorMessage("");
-        // Show confetti
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 3000);
       }
     },
     onError: (err) => {
       console.error("Error submitting wish:", err);
-
-      // Check if it's a duplicate wish error
-      if (
-        err.code === "DUPLICATE_WISH" ||
-        err.message.includes("already submitted")
-      ) {
+      if (err.code === "DUPLICATE_WISH" || err.message.includes("already submitted")) {
         setHasSubmittedWish(true);
         setErrorMessage("");
       } else {
         setErrorMessage(t("wishes.failedSubmit"));
-        // Auto-hide error after 5 seconds
         setTimeout(() => setErrorMessage(""), 5000);
       }
     },
   });
 
-  const handleSubmitWish = async (e) => {
-    e.preventDefault();
+  const handleSubmitWish = async (event) => {
+    event.preventDefault();
     if (!newWish.trim() || !guestName.trim()) return;
-
-    if (!uid) {
+    if (!apiEnabled || !uid) {
       setErrorMessage("This feature is under development.");
       setTimeout(() => setErrorMessage(""), 5000);
       return;
     }
-
-    // Clear any previous errors
     setErrorMessage("");
-
-    createWishMutation.mutate({
-      name: guestName.trim(),
-      message: newWish.trim(),
-    });
+    createWishMutation.mutate({ name: guestName.trim(), message: newWish.trim() });
   };
+
   const getAttendanceIcon = (status) => {
     const normalizedStatus = status?.toLowerCase();
     switch (normalizedStatus) {
@@ -153,59 +121,38 @@ export default function Wishes() {
         return null;
     }
   };
+
   return (
     <>
-      <section
-        id="wishes"
-        className={cn("min-h-screen relative overflow-hidden")}
-      >
+      <section id="wishes" className={cn("min-h-screen relative overflow-hidden")}>
         <Confetti show={showConfetti} />
         <div className={cn("container mx-auto px-4 py-20 relative z-10")}>
-          {/* Section Header */}
           <motion.div
             variants={staggerContainer()}
             initial="hidden"
             animate="visible"
             className={cn("text-center space-y-4 mb-16")}
           >
-            <motion.span
-              variants={fadeUp}
-              className={cn("inline-block text-rose-500 font-medium")}
-            >
+            <motion.span variants={fadeUp} className={cn("inline-block text-rose-500 font-medium")}>
               {t("wishes.subTitle")}
             </motion.span>
-
-            <motion.h2
-              variants={fadeUp}
-              className={cn("text-4xl md:text-5xl font-serif text-gray-800")}
-            >
+            <motion.h2 variants={fadeUp} className={cn("text-4xl md:text-5xl font-serif text-gray-800")}>
               {t("wishes.title")}
             </motion.h2>
-
-            {/* Decorative Divider */}
-            <motion.div
-              variants={scaleIn}
-              className={cn("flex items-center justify-center gap-4 pt-4")}
-            >
+            <motion.div variants={scaleIn} className={cn("flex items-center justify-center gap-4 pt-4")}>
               <div className={cn("h-[1px] w-12 bg-rose-200")} />
               <MessageCircle className={cn("w-5 h-5 text-rose-400")} />
               <div className={cn("h-[1px] w-12 bg-rose-200")} />
             </motion.div>
           </motion.div>
 
-          {/* Wishes List */}
           <div className={cn("max-w-2xl mx-auto space-y-6")}>
             {isLoading && (
               <div className={cn("flex items-center justify-center py-12")}>
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: 44 }}
-                  transition={{
-                    duration: 1.2,
-                    ease: "easeOut",
-                    repeat: Infinity,
-                    repeatType: "reverse",
-                  }}
+                  transition={{ duration: 1.2, ease: "easeOut", repeat: Infinity, repeatType: "reverse" }}
                   className={cn("h-px bg-rose-600")}
                 />
               </div>
@@ -213,28 +160,20 @@ export default function Wishes() {
 
             {error && !isLoading && (
               <div className={cn("text-center py-8")}>
-                <p className={cn("text-rose-600")}>{error}</p>
+                <p className={cn("text-rose-600")}>{error.message}</p>
               </div>
             )}
 
-            {!isLoading && !error && (!wishes || wishes.length === 0) && (
+            {!isLoading && !error && wishes.length === 0 && (
               <div className={cn("text-center py-12")}>
-                <MessageCircle
-                  className={cn("w-12 h-12 text-gray-300 mx-auto mb-4")}
-                />
-                <p className={cn("text-gray-500")}>
-                  {t("wishes.emptyState")}
-                </p>
+                <MessageCircle className={cn("w-12 h-12 text-gray-300 mx-auto mb-4")} />
+                <p className={cn("text-gray-500")}>{t("wishes.emptyState")}</p>
               </div>
             )}
 
-            {!isLoading && wishes && wishes.length > 0 && (
+            {!isLoading && wishes.length > 0 && (
               <AnimatePresence>
-                <Marquee
-                  pauseOnHover={true}
-                  repeat={2}
-                  className={cn("[--duration:60s] [--gap:1rem] py-2")}
-                >
+                <Marquee pauseOnHover repeat={2} className={cn("[--duration:60s] [--gap:1rem] py-2")}>
                   {wishes.map((wish, index) => (
                     <motion.div
                       key={wish.id}
@@ -242,89 +181,35 @@ export default function Wishes() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -20 }}
                       transition={stagger(index, 0.1)}
-                      className={cn(
-                        "group relative w-[300px] h-[160px] flex-shrink-0 cursor-pointer",
-                      )}
+                      className={cn("group relative w-[300px] h-[160px] flex-shrink-0 cursor-pointer")}
                       onClick={() => setSelectedWish(wish)}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                     >
-                      {/* Background gradient */}
-                      <div
-                        className={cn(
-                          "absolute inset-0 bg-gradient-to-br from-rose-100/60 to-pink-100/60 rounded-2xl transform transition-transform group-hover:scale-[1.02] duration-300",
-                        )}
-                      />
-
-                      {/* Card content */}
-                      <div
-                        className={cn(
-                          "relative h-full backdrop-blur-sm bg-white/90 p-4 rounded-2xl border border-rose-100/50 shadow-md flex flex-col",
-                        )}
-                      >
-                        {/* Header */}
+                      <div className={cn("absolute inset-0 bg-gradient-to-br from-rose-100/60 to-pink-100/60 rounded-2xl transform transition-transform group-hover:scale-[1.02] duration-300")} />
+                      <div className={cn("relative h-full backdrop-blur-sm bg-white/90 p-4 rounded-2xl border border-rose-100/50 shadow-md flex flex-col")}>
                         <div className={cn("flex items-center space-x-3 mb-3")}>
-                          {/* Avatar */}
-                          <div className={cn("flex-shrink-0")}>
-                            <div
-                              className={cn(
-                                "w-10 h-10 rounded-full bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center text-white text-sm font-semibold shadow-sm",
-                              )}
-                            >
+                          <div className="flex-shrink-0">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center text-white text-sm font-semibold shadow-sm">
                               {wish.name[0].toUpperCase()}
                             </div>
                           </div>
-
-                          {/* Name, Time, and Attendance */}
-                          <div className={cn("flex-1 min-w-0")}>
-                            <div className={cn("flex items-center space-x-2")}>
-                              <h4
-                                className={cn(
-                                  "font-semibold text-gray-800 text-sm truncate max-w-[140px]",
-                                )}
-                              >
-                                {wish.name}
-                              </h4>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center space-x-2">
+                              <h4 className="max-w-[140px] truncate text-sm font-semibold text-gray-800">{wish.name}</h4>
                               {getAttendanceIcon(wish.attendance)}
                             </div>
-                            <div
-                              className={cn(
-                                "flex items-center space-x-1 text-gray-400 text-xs mt-0.5",
-                              )}
-                            >
-                              <Clock className={cn("w-3 h-3 flex-shrink-0")} />
-                              <time className={cn("truncate")}>
-                                {formatEventDate(
-                                  wish.created_at,
-                                  "short",
-                                  true,
-                                )}
-                              </time>
+                            <div className="mt-0.5 flex items-center space-x-1 text-xs text-gray-400">
+                              <Clock className="h-3 w-3 flex-shrink-0" />
+                              <time className="truncate">{formatEventDate(wish.created_at, "short", true)}</time>
                             </div>
                           </div>
-
-                          {/* New badge */}
-                          {Date.now() - new Date(wish.created_at).getTime() <
-                            3600000 && (
-                            <span
-                              className={cn(
-                                "flex-shrink-0 px-2 py-0.5 rounded-full bg-rose-100 text-rose-600 text-xs font-medium",
-                              )}
-                            >
-                              New
-                            </span>
+                          {Date.now() - new Date(wish.created_at).getTime() < 3600000 && (
+                            <span className="flex-shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-600">New</span>
                           )}
                         </div>
-
-                        {/* Message */}
-                        <div className={cn("flex-1 overflow-hidden")}>
-                          <p
-                            className={cn(
-                              "text-gray-600 text-sm leading-relaxed line-clamp-3",
-                            )}
-                          >
-                            {wish.message}
-                          </p>
+                        <div className="flex-1 overflow-hidden">
+                          <p className="line-clamp-3 text-sm leading-relaxed text-gray-600">{wish.message}</p>
                         </div>
                       </div>
                     </motion.div>
@@ -334,320 +219,126 @@ export default function Wishes() {
             )}
           </div>
 
-          {/* Wish Detail Modal */}
           <AnimatePresence>
             {selectedWish && (
-              <>
-                {/* Backdrop */}
+              <motion.div
+                variants={fade}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                onClick={() => setSelectedWish(null)}
+                className={cn("fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm")}
+              >
                 <motion.div
-                  variants={fade}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  onClick={() => setSelectedWish(null)}
-                  className={cn(
-                    "fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4",
-                  )}
+                  initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                  onClick={(event) => event.stopPropagation()}
+                  className={cn(componentStyles.modals.radius, componentStyles.modals.border, componentStyles.modals.background, componentStyles.modals.shadow, "max-h-[80vh] w-full max-w-2xl overflow-y-auto")}
                 >
-                  {/* Modal Card */}
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                    transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                    onClick={(e) => e.stopPropagation()}
-                    className={cn(
-                      componentStyles.modals.radius,
-                      componentStyles.modals.border,
-                      componentStyles.modals.background,
-                      componentStyles.modals.shadow,
-                      "max-w-2xl w-full max-h-[80vh] overflow-y-auto",
-                    )}
-                  >
-                    {/* Modal Header */}
-                    <div
-                      className={cn(
-                        "sticky top-0 bg-gradient-to-br from-rose-50 to-pink-50 p-6 border-b border-rose-100",
-                      )}
-                    >
-                      <div className={cn("flex items-center justify-between")}>
-                        <div className={cn("flex items-center space-x-4")}>
-                          {/* Avatar */}
-                          <div
-                            className={cn(
-                              "w-16 h-16 rounded-full bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center text-white text-2xl font-semibold shadow-lg",
-                            )}
-                          >
-                            {selectedWish.name[0].toUpperCase()}
-                          </div>
-
-                          {/* Name and Time */}
-                          <div>
-                            <h3
-                              className={cn(
-                                "text-2xl font-serif text-gray-800 font-semibold",
-                              )}
-                            >
-                              {selectedWish.name}
-                            </h3>
-                            <div
-                              className={cn(
-                                "flex items-center space-x-2 text-gray-500 text-sm mt-1",
-                              )}
-                            >
-                              <Clock className={cn("w-4 h-4")} />
-                              <time>
-                                {formatEventDate(
-                                  selectedWish.created_at,
-                                  "long",
-                                  true,
-                                )}
-                              </time>
-                            </div>
+                  <div className="sticky top-0 border-b border-rose-100 bg-gradient-to-br from-rose-50 to-pink-50 p-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-4">
+                        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-rose-400 to-pink-500 text-2xl font-semibold text-white shadow-lg">
+                          {selectedWish.name[0].toUpperCase()}
+                        </div>
+                        <div>
+                          <h3 className="font-serif text-2xl font-semibold text-gray-800">{selectedWish.name}</h3>
+                          <div className="mt-1 flex items-center space-x-2 text-sm text-gray-500">
+                            <Clock className="h-4 w-4" />
+                            <time>{formatEventDate(selectedWish.created_at, "long", true)}</time>
                           </div>
                         </div>
-
-                        {/* Close Button */}
-                        <button
-                          onClick={() => setSelectedWish(null)}
-                          className={cn(
-                            "p-2 rounded-full hover:bg-white/50 transition-colors",
-                          )}
-                          aria-label="Close"
-                        >
-                          <XCircle
-                            className={cn(
-                              "w-6 h-6 text-gray-400 hover:text-gray-600",
-                            )}
-                          />
-                        </button>
                       </div>
-
-                      {/* Attendance Badge */}
-                      {selectedWish.attendance && (
-                        <div className={cn("mt-4 flex items-center space-x-2")}>
-                          {getAttendanceIcon(selectedWish.attendance)}
-                          <span
-                            className={cn("text-sm font-medium text-gray-700")}
-                          >
-                            {selectedWish.attendance === "ATTENDING" &&
-                              t("wishes.attending")}
-                            {selectedWish.attendance === "NOT_ATTENDING" &&
-                              t("wishes.notAttending")}
-                            {selectedWish.attendance === "MAYBE" &&
-                              t("wishes.maybe")}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Modal Body - Full Message */}
-                    <div className={cn("p-6")}>
-                      <div className={cn("prose prose-gray max-w-none")}>
-                        <p
-                          className={cn(
-                            "text-gray-700 text-base leading-relaxed whitespace-pre-wrap",
-                          )}
-                        >
-                          {selectedWish.message}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Modal Footer */}
-                    <div
-                      className={cn(
-                        "sticky bottom-0 bg-gray-50 p-4 border-t border-gray-100 flex justify-end",
-                      )}
-                    >
-                      <button
-                        onClick={() => setSelectedWish(null)}
-                        className={cn(
-                          "px-6 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg font-medium transition-colors",
-                        )}
-                      >
-                        {t("wishes.close")}
+                      <button onClick={() => setSelectedWish(null)} className="rounded-full p-2 transition-colors hover:bg-white/50" aria-label="Close">
+                        <XCircle className="h-6 w-6 text-gray-400 hover:text-gray-600" />
                       </button>
                     </div>
-                  </motion.div>
+                    {selectedWish.attendance && (
+                      <div className="mt-4 flex items-center space-x-2">
+                        {getAttendanceIcon(selectedWish.attendance)}
+                        <span className="text-sm font-medium text-gray-700">
+                          {selectedWish.attendance === "ATTENDING" && t("wishes.attending")}
+                          {selectedWish.attendance === "NOT_ATTENDING" && t("wishes.notAttending")}
+                          {selectedWish.attendance === "MAYBE" && t("wishes.maybe")}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-6">
+                    <p className="whitespace-pre-wrap text-base leading-relaxed text-gray-700">{selectedWish.message}</p>
+                  </div>
+                  <div className="sticky bottom-0 flex justify-end border-t border-gray-100 bg-gray-50 p-4">
+                    <button onClick={() => setSelectedWish(null)} className="rounded-lg bg-rose-500 px-6 py-2 font-medium text-white transition-colors hover:bg-rose-600">
+                      {t("wishes.close")}
+                    </button>
+                  </div>
                 </motion.div>
-              </>
+              </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Wishes Form */}
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            className={cn("max-w-2xl mx-auto mt-12")}
-          >
+          <motion.div variants={fadeUp} initial="hidden" animate="visible" className="mx-auto mt-12 max-w-2xl">
             {hasSubmittedWish ? (
-              <div
-                className={cn(
-                  "backdrop-blur-sm bg-white/80 p-8 rounded-2xl border border-emerald-100 shadow-lg text-center",
-                )}
-              >
-                <div className={cn("flex flex-col items-center space-y-4")}>
-                  <CheckCircle className={cn("w-16 h-16 text-emerald-500")} />
-                  <h3 className={cn("text-2xl font-serif text-gray-800")}>
-                    {t("wishes.thankYou")}
-                  </h3>
-                  <p className={cn("text-gray-600")}>
-                    {t("wishes.successMessage")}
-                  </p>
-                  <p className={cn("text-sm text-gray-500 italic")}>
-                    {t("wishes.oneMessageLimit")}
-                  </p>
+              <div className="rounded-2xl border border-emerald-100 bg-white/80 p-8 text-center shadow-lg backdrop-blur-sm">
+                <div className="flex flex-col items-center space-y-4">
+                  <CheckCircle className="h-16 w-16 text-emerald-500" />
+                  <h3 className="font-serif text-2xl text-gray-800">{t("wishes.thankYou")}</h3>
+                  <p className="text-gray-600">{t("wishes.successMessage")}</p>
+                  <p className="text-sm italic text-gray-500">{t("wishes.oneMessageLimit")}</p>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmitWish} className={cn("relative")}>
-                <div
-                  className={cn(
-                    "backdrop-blur-sm bg-white/80 p-6 rounded-2xl border border-rose-100/50 shadow-lg",
-                  )}
-                >
-                  {/* Error Message */}
+              <form onSubmit={handleSubmitWish} className="relative">
+                <div className="rounded-2xl border border-rose-100/50 bg-white/80 p-6 shadow-lg backdrop-blur-sm">
                   <AnimatePresence>
                     {errorMessage && (
                       <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
-                        className={cn(
-                          "mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-start space-x-3",
-                        )}
+                        className="mb-4 flex items-center space-x-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-600"
                       >
-                        <AlertCircle
-                          className={cn(
-                            "w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5",
-                          )}
-                        />
-                        <div className={cn("flex-1")}>
-                          <p
-                            className={cn("text-sm text-rose-800 font-medium")}
-                          >
-                            {errorMessage}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setErrorMessage("")}
-                          className={cn(
-                            "text-rose-400 hover:text-rose-600 transition-colors",
-                          )}
-                        >
-                          <XCircle className={cn("w-4 h-4")} />
-                        </button>
+                        <AlertCircle className="h-5 w-5 flex-shrink-0" />
+                        <span>{errorMessage}</span>
                       </motion.div>
                     )}
                   </AnimatePresence>
-
-                  <div className={cn("space-y-2")}>
-                    {/* Name Input - Pre-filled from URL or editable */}
-                    <div className={cn("space-y-2")}>
-                      <div
-                        className={cn(
-                          "flex items-center space-x-2 text-gray-500 text-sm mb-1",
-                        )}
-                      >
-                        <User className={cn("w-4 h-4")} />
-                        <label htmlFor="guest-name">{t("wishes.nameLabel")}</label>
-                      </div>
-                      <input
-                        type="text"
-                        id="guest-name"
-                        name="guestName"
-                        autoComplete="name"
-                        placeholder={t("wishes.namePlaceholder")}
-                        value={guestName}
-                        onChange={(e) => {
-                          setGuestName(e.target.value);
-                          setIsNameFromInvitation(false);
-                        }}
-                        disabled={isNameFromInvitation}
-                        className={cn(
-                          "w-full transition-all duration-200",
-                          componentStyles.inputs.default.radius,
-                          componentStyles.inputs.default.height,
-                          componentStyles.inputs.default.padding,
-                          componentStyles.inputs.default.border,
-                          componentStyles.inputs.default.background,
-                          componentStyles.inputs.default.focus,
-                          componentStyles.inputs.default.text,
-                          componentStyles.inputs.default.placeholder,
-                          isNameFromInvitation
-                            ? "bg-stone-100 border-stone-200 cursor-not-allowed opacity-75"
-                            : "",
-                        )}
-                        required
-                      />
-                    </div>
-                    {/* Wish Textarea */}
-                    <div className={cn("space-y-2")}>
-                      <div
-                        className={cn(
-                          "flex items-center space-x-2 text-gray-500 text-sm mb-1",
-                        )}
-                      >
-                        <MessageCircle className={cn("w-4 h-4")} />
-                        <label htmlFor="wish-message">{t("wishes.wishLabel")}</label>
-                      </div>
-                      <textarea
-                        id="wish-message"
-                        name="message"
-                        placeholder={t("wishes.wishPlaceholder")}
-                        value={newWish}
-                        onChange={(e) => setNewWish(e.target.value)}
-                        className={cn(
-                          "w-full h-32 p-4 resize-none transition-all duration-200",
-                          componentStyles.inputs.default.radius,
-                          componentStyles.inputs.default.border,
-                          componentStyles.inputs.default.background,
-                          componentStyles.inputs.default.focus,
-                          componentStyles.inputs.default.text,
-                          componentStyles.inputs.default.placeholder,
-                        )}
-                        required
-                      />
-                    </div>
+                  <div className="mb-4">
+                    <label htmlFor="guestName" className="mb-2 block text-sm font-medium text-gray-700">{t("wishes.nameLabel")}</label>
+                    <input
+                      id="guestName"
+                      type="text"
+                      value={guestName}
+                      onChange={(event) => setGuestName(event.target.value)}
+                      placeholder={t("wishes.namePlaceholder")}
+                      className="w-full rounded-xl border border-rose-100 bg-white/80 px-4 py-3 outline-none transition-all focus:border-rose-300 focus:ring-2 focus:ring-rose-100"
+                      required
+                      maxLength={100}
+                      disabled={isNameFromInvitation}
+                    />
                   </div>
-                  <div className={cn("flex items-center justify-between mt-4")}>
-                    <motion.button
-                      type="submit"
-                      disabled={createWishMutation.isPending}
-                      whileHover={{
-                        scale: createWishMutation.isPending ? 1 : 1.02,
-                      }}
-                      whileTap={{
-                        scale: createWishMutation.isPending ? 1 : 0.98,
-                      }}
-                      className={cn(
-                        "w-full inline-flex items-center justify-center space-x-2 transition-all duration-200",
-                        componentStyles.buttons.primary.radius,
-                        componentStyles.buttons.primary.height,
-                        componentStyles.buttons.primary.padding,
-                        componentStyles.buttons.primary.shadow,
-                        componentStyles.buttons.primary.text,
-                        componentStyles.buttons.primary.active,
-                        createWishMutation.isPending
-                          ? "bg-stone-400 cursor-not-allowed"
-                          : componentStyles.buttons.primary.background + " " + componentStyles.buttons.primary.hover,
-                      )}
-                    >
-                      {createWishMutation.isPending ? (
-                        <Loader2 className={cn("w-4 h-4 animate-spin")} />
-                      ) : (
-                        <Send className={cn("w-4 h-4")} />
-                      )}
-                      <span>
-                        {createWishMutation.isPending
-                          ? t("wishes.sending")
-                          : t("wishes.sendButton")}
-                      </span>
-                    </motion.button>
+                  <div className="mb-6">
+                    <label htmlFor="wishMessage" className="mb-2 block text-sm font-medium text-gray-700">{t("wishes.messageLabel")}</label>
+                    <textarea
+                      id="wishMessage"
+                      value={newWish}
+                      onChange={(event) => setNewWish(event.target.value)}
+                      placeholder={t("wishes.messagePlaceholder")}
+                      className="min-h-[120px] w-full resize-y rounded-xl border border-rose-100 bg-white/80 px-4 py-3 outline-none transition-all focus:border-rose-300 focus:ring-2 focus:ring-rose-100"
+                      required
+                      maxLength={500}
+                    />
                   </div>
+                  <button
+                    type="submit"
+                    disabled={createWishMutation.isPending || !guestName.trim() || !newWish.trim()}
+                    className="flex w-full items-center justify-center space-x-2 rounded-xl bg-rose-500 px-6 py-3 font-medium text-white shadow-md transition-all hover:bg-rose-600 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {createWishMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+                    <span>{createWishMutation.isPending ? t("wishes.sending") : t("wishes.sendWish")}</span>
+                  </button>
                 </div>
               </form>
             )}

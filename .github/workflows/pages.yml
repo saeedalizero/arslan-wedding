@@ -38,9 +38,13 @@ jobs:
         run: npm install --force --legacy-peer-deps --ignore-scripts
 
       - name: Build website
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_INVITATION_UID: arslan-wedding
         run: |
           BASE_PATH="/$(basename "$GITHUB_REPOSITORY")/"
           npm run build -- --base="$BASE_PATH"
+          cp dist/index.html dist/404.html
 
       - name: Prepare Pages artifact
         run: touch dist/.nojekyll
