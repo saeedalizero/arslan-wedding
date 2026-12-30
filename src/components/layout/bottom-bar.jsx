@@ -46,39 +46,72 @@ const BottomBar = () => {
     );
   }, [config?.banks]);
 
-  const handleMenuClick = useCallback((e, href, id) => {
-    e.preventDefault();
-    const element = document.querySelector(href);
-    if (!element) return;
-
-    setActive(id);
-    element.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && menuItems.some((item) => item.id === entry.target.id)) {
-            setActive(entry.target.id);
-          }
-        });
-      },
-      { root: null, rootMargin: "-20% 0px -80% 0px", threshold: 0 },
-    );
+  const updateActiveSection = useCallback(() => {
+    const marker = window.innerHeight * 0.38;
+    let currentId = menuItems[0]?.id || "home";
 
     menuItems.forEach((item) => {
-      const element = document.getElementById(item.id);
-      if (element) observer.observe(element);
+      const section = document.getElementById(item.id);
+      if (section && section.getBoundingClientRect().top <= marker) {
+        currentId = item.id;
+      }
     });
 
-    return () => observer.disconnect();
+    // Short final sections may never cross an IntersectionObserver threshold
+    // near the document bottom. Explicitly activate the last nav item there.
+    const pageBottom =
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 12;
+
+    if (pageBottom && menuItems.length > 0) {
+      currentId = menuItems[menuItems.length - 1].id;
+    }
+
+    setActive(currentId);
   }, [menuItems]);
 
+  const handleMenuClick = useCallback(
+    (event, id) => {
+      event.preventDefault();
+      const section = document.getElementById(id);
+      if (!section) return;
+
+      setActive(id);
+      const targetTop =
+        section.getBoundingClientRect().top + window.scrollY - 8;
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    },
+    [reduceMotion],
+  );
+
+  useEffect(() => {
+    let frame = null;
+    const handleScroll = () => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = null;
+        updateActiveSection();
+      });
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
+    updateActiveSection();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
+  }, [updateActiveSection]);
+
   return (
-    <div className={cn("fixed bottom-4 left-0 right-0 z-50 flex justify-center px-3")}>
+    <div className="pointer-events-none fixed bottom-4 left-0 right-0 z-50 flex justify-center px-3">
       <motion.div
-        className={cn("w-auto max-w-full")}
+        className="pointer-events-auto w-full max-w-[430px]"
         initial={reduceMotion ? { opacity: 0 } : { y: 100, opacity: 0 }}
         animate={reduceMotion ? { opacity: 1 } : { y: 0, opacity: 1 }}
         transition={
@@ -90,32 +123,37 @@ const BottomBar = () => {
         <nav
           aria-label="Main navigation"
           className={cn(
-            "flex items-center gap-0.5 sm:gap-1 backdrop-blur-md px-2",
+            "grid w-full items-center gap-1 backdrop-blur-md",
             componentStyles.navigation.mobileBar.radius,
             componentStyles.navigation.mobileBar.padding,
             componentStyles.navigation.mobileBar.border,
             componentStyles.navigation.mobileBar.background,
             componentStyles.navigation.mobileBar.shadow,
           )}
+          style={{
+            gridTemplateColumns: `repeat(${menuItems.length}, minmax(0, 1fr))`,
+          }}
         >
           {menuItems.map((item) => (
             <motion.a
               key={item.id}
               href={item.href}
               aria-label={t(item.labelKey)}
+              aria-current={active === item.id ? "location" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center gap-0.5 py-2 px-2 sm:px-3 rounded-xl transition-all duration-300 min-w-[48px] sm:min-w-[52px]",
+                "flex h-[52px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 transition-all duration-300",
                 active === item.id
-                  ? "-translate-y-0.5 text-rose-500 bg-rose-500/5"
+                  ? "-translate-y-0.5 bg-rose-500/5 text-rose-500"
                   : "text-stone-400 hover:bg-stone-50/80",
               )}
               whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={(e) => handleMenuClick(e, item.href, item.id)}
+              whileTap={{ scale: 0.97 }}
+              onClick={(event) => handleMenuClick(event, item.id)}
             >
               <motion.div
                 animate={{ scale: active === item.id ? 1.1 : 1 }}
                 transition={{ duration: DURATION.fast }}
+                className="flex shrink-0 items-center justify-center"
               >
                 <item.icon
                   className={cn(
@@ -128,12 +166,12 @@ const BottomBar = () => {
               </motion.div>
               <motion.span
                 className={cn(
-                  "text-[10px] font-medium transition-all duration-300 line-clamp-1 whitespace-nowrap",
+                  "w-full truncate text-center text-[10px] font-medium leading-tight transition-all duration-300 sm:text-[11px]",
                   active === item.id
-                    ? "text-rose-500 font-semibold"
+                    ? "font-semibold text-rose-500"
                     : "text-stone-400",
                 )}
-                animate={{ scale: active === item.id ? 1.05 : 1 }}
+                animate={{ scale: active === item.id ? 1.03 : 1 }}
                 transition={{ duration: DURATION.fast }}
               >
                 {t(item.labelKey)}
