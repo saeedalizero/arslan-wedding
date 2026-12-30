@@ -42,12 +42,12 @@ const Layout = ({ children, audioControls }) => {
   return (
     <div
       className={cn(
-        "relative min-h-screen w-full bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center",
+        "relative min-h-screen w-full bg-[#fdfbf7] flex items-center justify-center",
       )}
     >
       <motion.div
         className={cn(
-          "mx-auto w-full max-w-[430px] min-h-screen bg-white relative overflow-hidden border border-gray-200 shadow-lg",
+          "mx-auto w-full max-w-[430px] min-h-screen bg-white relative overflow-hidden border border-stone-200 shadow-lg",
         )}
         variants={fade}
         initial="hidden"
@@ -63,7 +63,7 @@ const Layout = ({ children, audioControls }) => {
             whileTap={{ scale: 0.9 }}
             onClick={toggle}
             className={cn(
-              "absolute top-4 right-4 z-50 bg-white/80 backdrop-blur-sm p-3 rounded-full shadow-lg border border-rose-100/50",
+              "absolute top-4 right-4 z-50 bg-white/90 backdrop-blur-sm p-3 rounded-full shadow-lg border border-rose-100/70",
             )}
           >
             {isPlaying ? (
@@ -71,7 +71,7 @@ const Layout = ({ children, audioControls }) => {
                 <PauseCircle className={cn("w-6 h-6 text-rose-500")} />
                 <span
                   className={cn(
-                    "absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse",
+                    "absolute -top-1 -right-1 w-2 h-2 bg-emerald-500 rounded-full animate-pulse",
                   )}
                 />
               </div>
@@ -81,7 +81,7 @@ const Layout = ({ children, audioControls }) => {
           </motion.button>
         )}
 
-        <main className={cn("relative h-full w-full pb-[100px]")}>
+        <main className={cn("relative h-full w-full pb-[100px] bg-white")}>
           {children}
         </main>
         <BottomBar />
@@ -100,7 +100,7 @@ const Layout = ({ children, audioControls }) => {
             >
               <div
                 className={cn(
-                  "bg-black/80 text-white px-4 py-2 rounded-full backdrop-blur-sm flex items-center space-x-2",
+                  "bg-stone-900/90 text-white px-4 py-2 rounded-full backdrop-blur-sm flex items-center space-x-2",
                 )}
               >
                 <Music className={cn("w-4 h-4 animate-pulse")} />
