@@ -1,109 +1,115 @@
+import { supabase } from "@/lib/supabase";
+
 const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "");
 
 /**
- * Fetch all wishes for an invitation
- * @param {string} uid - Invitation UID
- * @param {object} options - Query options (limit, offset)
- * @returns {Promise<object>} Response with wishes data
+ * Return the approved wishes for the public invitation.
+ * Row Level Security also enforces visibility in the database.
  */
 export async function fetchWishes(uid, options = {}) {
-  const { limit = 50, offset = 0 } = options;
-  const url = new URL(`${API_URL}/api/${uid}/wishes`);
-  url.searchParams.set("limit", limit);
-  url.searchParams.set("offset", offset);
+  if (!supabase) throw new Error("Wishes are not configured yet.");
 
-  const response = await fetch(url);
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || "Failed to fetch wishes");
-  }
-  return response.json();
+  const { limit = 50, offset = 0 } = options;
+  const { data, error, count } = await supabase
+    .from("wishes")
+    .select("id, name, message, attendance, created_at", { count: "exact" })
+    .eq("invitation_uid", uid)
+    .eq("is_visible", true)
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  if (error) throw new Error(error.message);
+  return {
+    success: true,
+    data: data || [],
+    pagination: { total: count || 0, limit, offset },
+  };
 }
 
 /**
- * Create a new wish
- * @param {string} uid - Invitation UID
- * @param {object} wishData - Wish data (name, message, attendance)
- * @returns {Promise<object>} Response with created wish
+ * Submit a wish. New rows are hidden until the admin approves them.
  */
 export async function createWish(uid, wishData) {
-  const response = await fetch(`${API_URL}/api/${uid}/wishes`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(wishData),
-  });
+  if (!supabase) throw new Error("Wishes are not configured yet.");
 
-  const data = await response.json();
+  const { data, error } = await supabase
+    .from("wishes")
+    .insert({
+      invitation_uid: uid,
+      name: wishData.name,
+      message: wishData.message,
+      attendance: wishData.attendance || "MAYBE",
+    })
+    .select("id, name, message, attendance, created_at")
+    .single();
 
-  if (!response.ok) {
-    // Preserve error code for duplicate wish detection
-    const error = new Error(data.error || "Failed to create wish");
-    error.code = data.code;
-    throw error;
+  if (error) {
+    const requestError = new Error(
+      error.code === "23505"
+        ? "You have already submitted a wish."
+        : error.message,
+    );
+    if (error.code === "23505") requestError.code = "DUPLICATE_WISH";
+    throw requestError;
   }
-  return data;
+
+  return { success: true, data };
 }
 
 /**
- * Check if guest has already submitted a wish
- * @param {string} uid - Invitation UID
- * @param {string} name - Guest name
- * @returns {Promise<object>} Response with hasSubmitted boolean
+ * Check for an existing guest wish without exposing hidden wish contents.
  */
 export async function checkWishSubmitted(uid, name) {
-  const response = await fetch(
-    `${API_URL}/api/${uid}/wishes/check/${encodeURIComponent(name)}`,
-  );
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || "Failed to check wish status");
-  }
-  return response.json();
-}
+  if (!supabase) throw new Error("Wishes are not configured yet.");
 
-/**
- * Delete a wish (admin function)
- * @param {string} uid - Invitation UID
- * @param {number} wishId - Wish ID to delete
- * @returns {Promise<object>} Response with deletion confirmation
- */
-export async function deleteWish(uid, wishId) {
-  const response = await fetch(`${API_URL}/api/${uid}/wishes/${wishId}`, {
-    method: "DELETE",
+  const { data, error } = await supabase.rpc("has_guest_submitted_wish", {
+    p_invitation_uid: uid,
+    p_name: name,
   });
 
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || "Failed to delete wish");
-  }
-  return response.json();
+  if (error) throw new Error(error.message);
+  return { success: true, hasSubmitted: Boolean(data) };
 }
 
-/**
- * Get attendance statistics
- * @param {string} uid - Invitation UID
- * @returns {Promise<object>} Response with stats data
- */
+export async function deleteWish(uid, wishId) {
+  if (!supabase) throw new Error("Wishes are not configured yet.");
+  const { error } = await supabase
+    .from("wishes")
+    .delete()
+    .eq("id", wishId)
+    .eq("invitation_uid", uid);
+  if (error) throw new Error(error.message);
+  return { success: true };
+}
+
 export async function fetchAttendanceStats(uid) {
-  const response = await fetch(`${API_URL}/api/${uid}/stats`);
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || "Failed to fetch stats");
-  }
-  return response.json();
+  if (!supabase) throw new Error("Wishes are not configured yet.");
+  const { data, error } = await supabase
+    .from("wishes")
+    .select("attendance")
+    .eq("invitation_uid", uid)
+    .eq("is_visible", true);
+  if (error) throw new Error(error.message);
+
+  const rows = data || [];
+  return {
+    success: true,
+    data: {
+      attending: rows.filter((row) => row.attendance === "ATTENDING").length,
+      not_attending: rows.filter((row) => row.attendance === "NOT_ATTENDING").length,
+      maybe: rows.filter((row) => row.attendance === "MAYBE").length,
+      total: rows.length,
+    },
+  };
 }
 
 /**
- * Get invitation details
- * @param {string} uid - Invitation UID
- * @returns {Promise<object>} Response with invitation data
+ * Retained for API-backed invitation configurations outside GitHub Pages.
  */
 export async function fetchInvitation(uid) {
-  const response = await fetch(`${API_URL}/api/invitation/${uid}`);
+  const response = await fetch(`${API_URL}/api/invitation/${encodeURIComponent(uid)}`);
   if (!response.ok) {
-    const error = await response.json();
+    const error = await response.json().catch(() => ({}));
     throw new Error(error.error || "Failed to fetch invitation");
   }
   return response.json();

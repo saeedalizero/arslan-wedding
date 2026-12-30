@@ -11,33 +11,10 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
-const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 const INVITATION_UID = import.meta.env.VITE_INVITATION_UID || "arslan-wedding";
-const SESSION_KEY = "arslan-wedding-admin-session";
-
-async function adminRequest(path, token, options = {}) {
-  if (!API_URL) {
-    throw new Error("Admin API is not connected. Configure VITE_API_URL first.");
-  }
-
-  const response = await fetch(`${API_URL}/api/admin${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
-  });
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(data.error || "The request could not be completed");
-    error.status = response.status;
-    throw error;
-  }
-  return data;
-}
+const ADMIN_EMAIL = import.meta.env.VITE_SUPABASE_ADMIN_EMAIL || "";
 
 function formatWishDate(value) {
   if (!value) return "";
@@ -50,13 +27,11 @@ function formatWishDate(value) {
 }
 
 export default function AdminPage() {
-  const [token, setToken] = useState(
-    () => (typeof window !== "undefined" ? sessionStorage.getItem(SESSION_KEY) : null),
-  );
+  const [session, setSession] = useState(null);
   const [password, setPassword] = useState("");
   const [filter, setFilter] = useState("unread");
   const [wishes, setWishes] = useState([]);
-  const [isChecking, setIsChecking] = useState(Boolean(token));
+  const [isChecking, setIsChecking] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
   const [busyWishId, setBusyWishId] = useState(null);
@@ -64,152 +39,158 @@ export default function AdminPage() {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    if (!token) {
+    if (!supabase) {
       setIsChecking(false);
       return undefined;
     }
 
     let active = true;
-    setIsChecking(true);
-    adminRequest("/session", token)
-      .catch(() => {
-        if (active) {
-          sessionStorage.removeItem(SESSION_KEY);
-          setToken(null);
-          setError("Your admin session expired. Please sign in again.");
-        }
-      })
-      .finally(() => {
-        if (active) setIsChecking(false);
-      });
+    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+      if (!active) return;
+      if (sessionError) setError(sessionError.message);
+      setSession(data?.session || null);
+      setIsChecking(false);
+    });
+
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setIsChecking(false);
+    });
 
     return () => {
       active = false;
+      data.subscription.unsubscribe();
     };
-  }, [token]);
+  }, []);
 
   useEffect(() => {
-    if (!token || isChecking || !API_URL) return undefined;
+    if (!supabase || !session || isChecking) {
+      setWishes([]);
+      return undefined;
+    }
 
     let active = true;
     setIsLoading(true);
     setError("");
-    adminRequest(
-      `/wishes/${encodeURIComponent(INVITATION_UID)}?filter=${filter}`,
-      token,
-    )
-      .then((response) => {
-        if (active) setWishes(response.data || []);
-      })
-      .catch((requestError) => {
-        if (active) {
-          setError(requestError.message);
-          if (requestError.status === 401) {
-            sessionStorage.removeItem(SESSION_KEY);
-            setToken(null);
-            setWishes([]);
-          }
-        }
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
 
+    const loadWishes = async () => {
+      let query = supabase
+        .from("wishes")
+        .select("id, name, message, attendance, created_at, is_read, is_visible")
+        .eq("invitation_uid", INVITATION_UID)
+        .order("created_at", { ascending: false })
+        .limit(200);
+
+      if (filter === "read") query = query.eq("is_read", true);
+      if (filter === "unread") query = query.eq("is_read", false);
+
+      const { data, error: queryError } = await query;
+      if (!active) return;
+      if (queryError) {
+        setError(queryError.message);
+      } else {
+        setWishes(data || []);
+      }
+      setIsLoading(false);
+    };
+
+    loadWishes();
     return () => {
       active = false;
     };
-  }, [token, filter, isChecking]);
+  }, [session?.user?.id, filter, isChecking]);
 
   const handleLogin = async (event) => {
     event.preventDefault();
     setError("");
     setNotice("");
 
-    if (!API_URL) {
-      setError("Admin API is not configured yet. Add VITE_API_URL to the website build settings.");
+    if (!supabase || !ADMIN_EMAIL) {
+      setError("Supabase is not configured. Add the three Supabase GitHub variables first.");
       return;
     }
 
     setLoginLoading(true);
-    try {
-      const response = await adminRequest("/login", null, {
-        method: "POST",
-        body: JSON.stringify({ password }),
-      });
-      sessionStorage.setItem(SESSION_KEY, response.token);
-      setPassword("");
-      setIsChecking(true);
-      setToken(response.token);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setLoginLoading(false);
+    const { error: loginError } = await supabase.auth.signInWithPassword({
+      email: ADMIN_EMAIL,
+      password,
+    });
+    setLoginLoading(false);
+
+    if (loginError) {
+      setError("Incorrect password or admin account is not confirmed.");
+      return;
     }
+    setPassword("");
   };
 
-  function handleLogout() {
-    sessionStorage.removeItem(SESSION_KEY);
-    setToken(null);
+  const handleLogout = async () => {
+    if (supabase) await supabase.auth.signOut();
     setWishes([]);
     setNotice("");
-  }
+  };
+
+  const refreshWishes = async () => {
+    if (!supabase || !session) return;
+    setIsLoading(true);
+    setError("");
+
+    let query = supabase
+      .from("wishes")
+      .select("id, name, message, attendance, created_at, is_read, is_visible")
+      .eq("invitation_uid", INVITATION_UID)
+      .order("created_at", { ascending: false })
+      .limit(200);
+
+    if (filter === "read") query = query.eq("is_read", true);
+    if (filter === "unread") query = query.eq("is_read", false);
+
+    const { data, error: queryError } = await query;
+    if (queryError) setError(queryError.message);
+    else setWishes(data || []);
+    setIsLoading(false);
+  };
 
   const updateWish = async (wish, shouldShow) => {
+    if (!supabase) return;
     setBusyWishId(wish.id);
     setError("");
     setNotice("");
 
-    try {
-      const response = await adminRequest(
-        `/wishes/${encodeURIComponent(INVITATION_UID)}/${wish.id}`,
-        token,
-        {
-          method: "PATCH",
-          body: JSON.stringify({
-            is_read: true,
-            is_visible: shouldShow,
-          }),
-        },
-      );
+    const { data, error: updateError } = await supabase
+      .from("wishes")
+      .update({
+        is_read: true,
+        is_visible: shouldShow,
+      })
+      .eq("id", wish.id)
+      .eq("invitation_uid", INVITATION_UID)
+      .select("id, name, message, attendance, created_at, is_read, is_visible")
+      .single();
 
+    if (updateError) {
+      setError(updateError.message);
+    } else {
       if (filter === "unread") {
         setWishes((current) => current.filter((item) => item.id !== wish.id));
       } else {
         setWishes((current) =>
-          current.map((item) => item.id === wish.id ? response.data : item),
+          current.map((item) => item.id === wish.id ? data : item),
         );
       }
-
       setNotice(
         shouldShow
           ? "Wish approved and shown on the invitation."
           : "Wish hidden from the invitation.",
       );
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setBusyWishId(null);
     }
+
+    setBusyWishId(null);
   };
 
-  const refreshWishes = async () => {
-    if (!token) return;
-    setIsLoading(true);
-    setError("");
-    try {
-      const response = await adminRequest(
-        `/wishes/${encodeURIComponent(INVITATION_UID)}?filter=${filter}`,
-        token,
-      );
-      setWishes(response.data || []);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const supabaseReady = Boolean(supabase && ADMIN_EMAIL);
 
-  if (!token || isChecking) {
+  if (!session || isChecking) {
     return (
       <main className="min-h-screen bg-gradient-to-br from-stone-50 via-rose-50 to-pink-50 px-4 py-10">
         <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center">
@@ -226,11 +207,10 @@ export default function AdminPage() {
             </p>
           </div>
 
-          {!API_URL && (
+          {!supabaseReady && (
             <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800">
-              The admin page is ready, but the API is not connected. Set
-              <code className="mx-1 rounded bg-amber-100 px-1.5 py-0.5">VITE_API_URL</code>
-              in your deployment settings and deploy the backend.
+              Supabase is not connected yet. Add the Supabase project URL,
+              publishable key, and admin email in GitHub Actions variables.
             </div>
           )}
 
@@ -244,6 +224,9 @@ export default function AdminPage() {
               onSubmit={handleLogin}
               className="rounded-3xl border border-white/80 bg-white/90 p-6 shadow-xl shadow-rose-100/50 backdrop-blur"
             >
+              <p className="mb-4 text-xs text-stone-500">
+                Admin account: <span className="font-medium text-stone-700">{ADMIN_EMAIL || "Not configured"}</span>
+              </p>
               <label htmlFor="admin-password" className="mb-2 block text-sm font-medium text-stone-700">
                 Admin password
               </label>
@@ -269,7 +252,7 @@ export default function AdminPage() {
 
               <button
                 type="submit"
-                disabled={loginLoading || !API_URL}
+                disabled={loginLoading || !supabaseReady}
                 className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-rose-500 px-5 font-semibold text-white shadow-lg shadow-rose-200 transition hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loginLoading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}
@@ -333,14 +316,14 @@ export default function AdminPage() {
           <div className="rounded-2xl border border-white bg-white p-4 shadow-sm">
             <div className="flex items-center gap-2 text-stone-400">
               <Users className="h-4 w-4" />
-              <span className="text-xs font-medium">Unread</span>
+              <span className="text-xs font-medium">Unread in view</span>
             </div>
             <p className="mt-2 text-2xl font-semibold tabular-nums text-stone-800">{unreadCount}</p>
           </div>
           <div className="col-span-2 rounded-2xl border border-white bg-white p-4 shadow-sm sm:col-span-1">
             <div className="flex items-center gap-2 text-stone-400">
               <Heart className="h-4 w-4" />
-              <span className="text-xs font-medium">Shown in this filter</span>
+              <span className="text-xs font-medium">Shown in view</span>
             </div>
             <p className="mt-2 text-2xl font-semibold tabular-nums text-stone-800">{visibleCount}</p>
           </div>

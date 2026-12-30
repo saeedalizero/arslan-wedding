@@ -21,6 +21,7 @@ import { getGuestName } from "@/lib/invitation-storage";
 import { useMotionPreset, staggerContainer, stagger } from "@/lib/motion";
 import { useTranslation } from "@/lib/i18n";
 import componentStyles from "@/config/components.json";
+import { supabase } from "@/lib/supabase";
 
 export default function Wishes() {
   const { uid } = useInvitation();
@@ -36,7 +37,7 @@ export default function Wishes() {
   const [hasSubmittedWish, setHasSubmittedWish] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedWish, setSelectedWish] = useState(null);
-  const apiEnabled = Boolean(import.meta.env.VITE_API_URL);
+  const apiEnabled = Boolean(supabase);
 
   useEffect(() => {
     const storedGuestName = getGuestName();

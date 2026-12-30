@@ -65,61 +65,23 @@ Most invitation content can be changed without editing the React components.
 
 Update the data in `src/config/config.js` with your own invitation details. Replace or remove any sample content and assets that you do not need.
 
-## Optional API Backend
+## Wishes and Admin Dashboard (Supabase)
 
-The website can run as a static invitation using the local configuration. API-backed features such as storing and retrieving guest wishes require the Hono backend and a PostgreSQL database.
+The wishes section and private `/admin` dashboard use Supabase directly. Guests can submit wishes, but new wishes stay hidden until the admin chooses **Show**. The dashboard has All, Read, and Unread filters plus Show/Hide moderation buttons.
 
-Start by copying the example environment file:
+Setup instructions for this invitation:
 
-```bash
-cp .env.example .env
-```
+1. Create a Supabase project.
+2. Open the Supabase SQL Editor. Copy `supabase/setup.sql` into it, replace `YOUR_ADMIN_EMAIL@example.com` with the admin account email you will use, then run the script.
+3. In Supabase **Authentication → Users**, create one admin user with that exact email and your chosen password. Confirm the user if Supabase offers an auto-confirm option. Do not enable public sign-ups.
+4. In Supabase **Project Settings → API Keys**, copy the **Project URL** and **Publishable key**. Never use a secret/service-role key in the browser.
+5. In GitHub, open **Settings → Secrets and variables → Actions → Variables** and add:
+   - `VITE_SUPABASE_URL`: the Supabase Project URL.
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`: the Supabase publishable key.
+   - `VITE_SUPABASE_ADMIN_EMAIL`: the same admin email used in the SQL and Auth user.
+6. Run **Actions → Build and deploy wedding invitation → Run workflow** on `main`.
 
-Configure the values for your environment:
-
-- `VITE_API_URL`: URL of your deployed or locally running API.
-- `DATABASE_URL`: PostgreSQL connection string used by the backend.
-- `PORT`: Backend server port (defaults to `3000`).
-
-Do not commit your real `.env` file or database credentials. Keep secrets in your hosting provider's environment-variable settings.
-
-## Admin Wishes Dashboard
-
-The private moderation page is available at `/admin`. It supports password-protected sign-in, All/Unread/Read filters, and Show/Hide controls. New wishes remain hidden from the public wishes section until approved with **Show**. Choosing either Show or Hide marks a wish as read.
-
-### 1. Create the database
-
-Create a free PostgreSQL project on [Neon](https://neon.com/). Copy its connection string from the **Connect** dialog. Use the pooled connection string if Neon offers that option.
-
-Open Neon's **SQL Editor** and run these repository SQL files in this exact order:
-
-1. `src/server/db/migrations/000-initial-wishes-schema.sql`
-2. `src/server/db/migrations/001-add-unique-wish-constraint.sql`
-3. `src/server/db/migrations/002-add-wish-moderation.sql`
-
-The first migration creates the tables and adds the `arslan-wedding` invitation record. The later migrations add the one-wish-per-guest rule and moderation fields.
-
-### 2. Deploy the API on Render
-
-1. Create a [Render](https://render.com/) account and choose **New → Web Service**.
-2. Connect this GitHub repository, select the `main` branch, and choose **Docker** as the runtime.
-3. The repository Dockerfile starts the API server. Set the health check path to `/health`.
-4. In **Environment**, add these variables:
-   - `DATABASE_URL`: the connection string copied from Neon.
-   - `ADMIN_PASSWORD`: the admin password you want to use.
-   - `ADMIN_SESSION_SECRET`: a private random value at least 32 characters long. Do not reuse the admin password.
-5. Deploy the service. Open `https://YOUR-SERVICE.onrender.com/health`; it should return a JSON success response. Copy the service's HTTPS base URL.
-
-### 3. Connect GitHub Pages to the API
-
-1. Open this GitHub repository's **Settings → Secrets and variables → Actions → Variables**.
-2. Create a repository variable named `VITE_API_URL`.
-3. Set its value to the Render HTTPS base URL, without a trailing slash. This URL is public configuration, not a secret.
-4. Open **Actions → Build and deploy wedding invitation → Run workflow** and run it on `main`, or push a new commit.
-
-The GitHub Pages build will include the API URL and the fixed invitation ID `arslan-wedding`. Open `/admin` on the live site to sign in. The password and database connection string must stay only in Render's backend environment settings, never in GitHub Actions variables or frontend code.
-
-Render's free web services spin down after 15 minutes without traffic and can take about a minute to start again. Neon Free also suspends inactive compute after 5 minutes, so the first request can be slower. These free tiers are suitable for trying out a personal project, but are not guaranteed always-on production hosting.
+The SQL script enables Row Level Security. Public visitors may submit new wishes and read only approved wishes. Only the admin Auth account can read hidden wishes or change their Read/Unread and Show/Hide state. Never publish a Supabase secret/service-role key.
 
 ## Build for Production
 
