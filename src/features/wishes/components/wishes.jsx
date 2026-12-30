@@ -327,7 +327,7 @@ export default function Wishes() {
                       value={newWish}
                       onChange={(event) => setNewWish(event.target.value)}
                       placeholder={t("wishes.messagePlaceholder")}
-                      className="min-h-[120px] w-full resize-y rounded-xl border border-rose-100 bg-white/80 px-4 py-3 outline-none transition-all focus:border-rose-300 focus:ring-2 focus:ring-rose-100"
+                      className="min-h-[120px] w-full resize-none rounded-xl border border-rose-100 bg-white/80 px-4 py-3 outline-none transition-all focus:border-rose-300 focus:ring-2 focus:ring-rose-100"
                       required
                       maxLength={500}
                     />
