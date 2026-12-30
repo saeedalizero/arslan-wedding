@@ -1,6 +1,5 @@
 
-import { motion, AnimatePresence } from "motion/react";
-import { useConfig } from "@/features/invitation/hooks/use-config";
+import { motion } from "motion/react";
 import BottomBar from "@/components/layout/bottom-bar";
 import { useMotionPreset } from "@/lib/motion";
 import { cn } from "@/lib/utils";
