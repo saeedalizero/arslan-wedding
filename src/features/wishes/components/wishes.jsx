@@ -255,6 +255,9 @@ export default function Wishes() {
                 <p className={cn("text-gray-500")}>
                   {t("wishes.emptyState")}
                 </p>
+                <p className={cn("mt-2 text-sm text-stone-400")}>
+                  This feature is under development.
+                </p>
               </div>
             )}
 

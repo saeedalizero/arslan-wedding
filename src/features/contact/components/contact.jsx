@@ -1,5 +1,5 @@
 import { useConfig } from "@/features/invitation/hooks/use-config";
-import { Phone } from "lucide-react";
+import { ExternalLink, Phone } from "lucide-react";
 import { motion } from "motion/react";
 import { useMotionPreset, staggerContainer } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -70,7 +70,7 @@ export default function Contact() {
                 "transition-shadow duration-300",
               )}
             >
-              <h3 className="mb-4 font-serif text-2xl text-stone-900 sm:text-3xl">
+              <h3 className="mb-4 text-base font-semibold text-gray-800">
                 {contact.label}
               </h3>
 
@@ -97,7 +97,7 @@ export default function Contact() {
                   componentStyles.buttons.secondary.active,
                 )}
               >
-                <Phone className="w-4 h-4 text-rose-500" />
+                <ExternalLink className="w-4 h-4 text-rose-500" />
                 Call Now
               </motion.a>
             </motion.div>
