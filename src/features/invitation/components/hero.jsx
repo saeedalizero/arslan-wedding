@@ -162,6 +162,13 @@ export default function Hero() {
             </span>
           </motion.div>
 
+          <motion.p
+            variants={fade}
+            className={cn("font-serif text-xl sm:text-2xl text-rose-600")}
+          >
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </motion.p>
+
           <div className={cn("space-y-4")}>
             <motion.p
               variants={fade}
@@ -177,9 +184,24 @@ export default function Hero() {
                 "text-3xl sm:text-5xl font-serif bg-clip-text text-transparent bg-gradient-to-r from-rose-600 to-pink-600",
               )}
             >
-              {config.groomName} & {config.brideName}
+              {config.groomName}
             </motion.h2>
           </div>
+
+          {config.parentGroom && (
+            <motion.p variants={fade} className={cn("text-gray-500 text-sm")}>
+              Son of {config.parentGroom}
+            </motion.p>
+          )}
+
+          {config.description && (
+            <motion.p
+              variants={fade}
+              className={cn("max-w-xl mx-auto text-gray-600 text-sm sm:text-base leading-relaxed")}
+            >
+              {config.description}
+            </motion.p>
+          )}
 
           <motion.div
             variants={fadeUp}
@@ -283,7 +305,7 @@ export default function Hero() {
             />
           </motion.div>
 
-          <CountdownTimer targetDate={config.date} />
+          <CountdownTimer targetDate={config.countdownTarget || config.date} />
 
           <div className={cn("pt-6 relative")}>
             {!reduceMotion && <FloatingHearts />}
