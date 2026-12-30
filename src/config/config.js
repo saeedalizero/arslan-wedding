@@ -58,14 +58,14 @@ const config = {
     ],
     contacts: [
       {
-        label: "Mava",
-        display: "+92 321 9056328",
-        href: "tel:+923219056328",
-      },
-      {
         label: "Ahtisham",
         display: "+92 307 4372762",
         href: "tel:+923074372762",
+      },
+      {
+        label: "Mava",
+        display: "+92 321 9056328",
+        href: "tel:+923219056328",
       },
     ],
     audio: {
