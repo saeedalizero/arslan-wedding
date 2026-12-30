@@ -38,9 +38,9 @@ const config = {
         displayTime: "6:00 PM – 10:00 PM",
         timeZone: "Asia/Karachi",
         description: "Baraat celebration for Arslan Ali.",
-        location: "SULTAN MARRIAGE HALL",
+        location: "SULTAN BANQUET HALL",
         address: "QAINCHI AMER SIDHU, LAHORE, PAKISTAN",
-        mapsUrl: "https://maps.app.goo.gl/YzvnWgGpycEZoBoq5",
+        mapsUrl: "https://maps.app.goo.gl/7oxEJt4PFiVestXT6",
       },
       {
         title: "Walima",
