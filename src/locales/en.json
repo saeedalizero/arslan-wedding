@@ -9,17 +9,18 @@
     "event": "Events",
     "location": "Location",
     "gifts": "Gifts",
-    "wishes": "Wishes"
+    "wishes": "Wishes",
+    "contact": "Contact Us"
   },
   "landing": {
     "saveTheDate": "Save the Date",
     "openInvitation": "Open Invitation"
   },
   "hero": {
-    "marriageTitle": "InsyaAllah We Are Getting Married",
-    "guestGreeting": "To Our Honored Guest:",
-    "guestSalutation": "Mr./Mrs./Ms.",
-    "guestFallback": "Our Guest",
+    "marriageTitle": "",
+    "guestGreeting": "To Our",
+    "guestSalutation": "",
+    "guestFallback": "Friends and Family",
     "days": "Days",
     "hours": "Hours",
     "minutes": "Minutes",
@@ -27,7 +28,7 @@
   },
   "events": {
     "saveTheDate": "Save the Date",
-    "title": "Wedding Event Schedule",
+    "title": "Wedding Event Schedule & Venue",
     "subtitle": "We cordially invite you to celebrate this special day as the beginning of our love journey",
     "addToCalendar": "Add to Calendar",
     "googleCalendar": "Google Calendar",
