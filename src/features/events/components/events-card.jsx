@@ -295,12 +295,9 @@ END:VCALENDAR`;
 // Main EventCards component that handles multiple events
 const EventCards = ({ events }) => {
   return (
-    <div className={cn("grid grid-cols-1 md:grid-cols-2 gap-5")}>
+    <div className={cn("mx-auto grid max-w-3xl grid-cols-1 gap-5")}>
       {events.map((event, index) => (
-        <div
-          key={event.title || index}
-          className={cn(index === 2 ? "md:col-span-2 md:max-w-2xl md:w-full md:mx-auto" : "")}
-        >
+        <div key={event.title || index}>
           <SingleEventCard eventData={event} />
         </div>
       ))}
