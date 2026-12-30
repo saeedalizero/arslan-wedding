@@ -14,7 +14,7 @@ export default function MainContent() {
       <Contact />
       <footer className="px-4 pb-28 pt-2 text-center">
         <p className="text-xs text-stone-400">
-          A little thanks to <span className="font-medium text-stone-600">Saeed Ali</span> for building this website.
+          A little thanks to <span className="font-medium text-rose-500">Saeed Ali</span> for building this website.
         </p>
       </footer>
     </>
