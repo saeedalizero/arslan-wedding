@@ -11,6 +11,7 @@ import {
   Globe,
   Apple,
   Calendar as CalendarIcon,
+  ExternalLink,
 } from "lucide-react";
 import { formatEventDate } from "@/lib/format-event-date";
 import { useTranslation } from "@/lib/i18n";
@@ -189,11 +190,34 @@ END:VCALENDAR`;
                   (eventData.endTime?.substring(0, 5) || eventData.endTime)}
             </span>
           </div>
-          <div className={cn("flex items-center space-x-3")}>
-            <MapPin className={cn("w-5 h-5 text-rose-500")} />
-            <span>{eventData.location}</span>
+          <div className={cn("flex items-start space-x-3")}>
+            <MapPin className={cn("w-5 h-5 text-rose-500 mt-0.5 shrink-0")} />
+            <div className={cn("min-w-0")}>
+              <p className={cn("font-semibold text-gray-800")}>{eventData.location}</p>
+              {eventData.address && (
+                <p className={cn("text-sm text-gray-500 leading-relaxed mt-1")}>
+                  {eventData.address}
+                </p>
+              )}
+            </div>
           </div>
         </div>
+
+        {eventData.mapsUrl && (
+          <motion.a
+            href={eventData.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className={cn(
+              "w-full flex items-center justify-center gap-2 bg-white text-gray-700 px-4 py-3 rounded-xl border border-gray-200 hover:bg-rose-50 hover:border-rose-200 transition-colors text-sm font-semibold",
+            )}
+          >
+            <ExternalLink className={cn("w-4 h-4 text-rose-500")} />
+            {t("location.viewMap")}
+          </motion.a>
+        )}
       </motion.div>
       <Modal
         isOpen={showCalendarModal}
@@ -251,9 +275,14 @@ END:VCALENDAR`;
 // Main EventCards component that handles multiple events
 const EventCards = ({ events }) => {
   return (
-    <div className={cn("space-y-4")}>
+    <div className={cn("grid grid-cols-1 md:grid-cols-2 gap-5")}>
       {events.map((event, index) => (
-        <SingleEventCard key={index} eventData={event} />
+        <div
+          key={event.title || index}
+          className={cn(index === 2 ? "md:col-span-2 md:max-w-2xl md:w-full md:mx-auto" : "")}
+        >
+          <SingleEventCard eventData={event} />
+        </div>
       ))}
     </div>
   );
