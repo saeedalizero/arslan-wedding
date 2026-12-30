@@ -47,7 +47,7 @@ const Layout = ({ children, audioControls }) => {
     >
       <motion.div
         className={cn(
-          "mx-auto w-full max-w-[430px] min-h-screen bg-white relative overflow-hidden border border-stone-200 shadow-lg",
+          "canvas mx-auto w-full max-w-[430px] min-h-screen bg-white relative overflow-hidden border border-stone-200 shadow-lg",
         )}
         variants={fade}
         initial="hidden"
