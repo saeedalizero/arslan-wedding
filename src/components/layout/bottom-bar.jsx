@@ -1,12 +1,12 @@
-// src/components/bottom-bar/BottomBar.jsx
+// Fixed bottom navigation for the wedding invitation.
 import React, { useEffect, useCallback, useMemo } from "react";
 import { motion } from "motion/react";
 import {
   Home,
   CalendarHeart,
-  MapPin,
   Gift,
   MessageCircleHeart,
+  Phone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useConfig } from "@/features/invitation/hooks/use-config";
@@ -16,7 +16,6 @@ import { useTranslation } from "@/lib/i18n";
 const baseMenuItems = [
   { icon: Home, labelKey: "nav.home", href: "#home", id: "home" },
   { icon: CalendarHeart, labelKey: "nav.event", href: "#event", id: "event" },
-  { icon: MapPin, labelKey: "nav.location", href: "#location", id: "location" },
   {
     icon: Gift,
     labelKey: "nav.gifts",
@@ -24,107 +23,61 @@ const baseMenuItems = [
     id: "gifts",
     requiresBanks: true,
   },
-  { icon: MessageCircleHeart, labelKey: "nav.wishes", href: "#wishes", id: "wishes" },
+  {
+    icon: MessageCircleHeart,
+    labelKey: "nav.wishes",
+    href: "#wishes",
+    id: "wishes",
+  },
+  { icon: Phone, labelKey: "nav.contact", href: "#contact", id: "contact" },
 ];
 
-/**
- * BottomBar is a React functional component that renders a fixed bottom navigation bar
- * with automatic section detection based on scroll position.
- *
- * This component uses Framer Motion to animate its entrance and the Intersection Observer API
- * to automatically detect which section is currently in view. It provides smooth transitions
- * for opacity and vertical movement, and highlights the active section based on scroll position.
- * The component also supports manual navigation by clicking on menu items.
- *
- * @component
- * @example
- * // Basic usage:
- * <BottomBar />
- *
- * @returns {JSX.Element} A JSX element containing the animated bottom navigation bar with auto-detection.
- */
 const BottomBar = () => {
   const config = useConfig();
   const { t } = useTranslation();
   const [active, setActive] = React.useState("home");
   const reduceMotion = useReducedMotionFlag();
 
-  // Filter menu items based on config - hide gifts when no banks configured
   const menuItems = useMemo(() => {
     const hasBanks = config?.banks && config.banks.length > 0;
-    return baseMenuItems.filter((item) => {
-      if (item.requiresBanks && !hasBanks) {
-        return false;
-      }
-      return true;
-    });
+    return baseMenuItems.filter(
+      (item) => !item.requiresBanks || hasBanks,
+    );
   }, [config?.banks]);
 
-  // Function to handle smooth scrolling when clicking menu items
   const handleMenuClick = useCallback((e, href, id) => {
     e.preventDefault();
     const element = document.querySelector(href);
-    if (element) {
-      // Temporarily set active state for immediate feedback
-      setActive(id);
+    if (!element) return;
 
-      // Smooth scroll to element
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
+    setActive(id);
+    element.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
-  // Set up Intersection Observer for automatic section detection
   useEffect(() => {
-    const observerOptions = {
-      root: null, // Use viewport as root
-      rootMargin: "-20% 0px -80% 0px", // Trigger when section is 20% visible from top
-      threshold: 0,
-    };
-
-    const observerCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const sectionId = entry.target.id;
-
-          // Only update if it's a valid menu section
-          const validSection = menuItems.find((item) => item.id === sectionId);
-          if (validSection) {
-            setActive(sectionId);
-          }
-        }
-      });
-    };
-
     const observer = new IntersectionObserver(
-      observerCallback,
-      observerOptions,
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && menuItems.some((item) => item.id === entry.target.id)) {
+            setActive(entry.target.id);
+          }
+        });
+      },
+      { root: null, rootMargin: "-20% 0px -80% 0px", threshold: 0 },
     );
 
-    // Observe all sections that correspond to menu items
     menuItems.forEach((item) => {
       const element = document.getElementById(item.id);
-      if (element) {
-        observer.observe(element);
-      }
+      if (element) observer.observe(element);
     });
 
-    // Cleanup observer on component unmount
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [menuItems]);
 
   return (
-    <div
-      className={cn(
-        "fixed bottom-4 left-0 right-0 z-50 flex justify-center px-4",
-      )}
-    >
+    <div className={cn("fixed bottom-4 left-0 right-0 z-50 flex justify-center px-3")}>
       <motion.div
-        className={cn("w-auto")}
+        className={cn("w-auto max-w-full")}
         initial={reduceMotion ? { opacity: 0 } : { y: 100, opacity: 0 }}
         animate={reduceMotion ? { opacity: 1 } : { y: 0, opacity: 1 }}
         transition={
@@ -134,16 +87,18 @@ const BottomBar = () => {
         }
       >
         <nav
+          aria-label="Main navigation"
           className={cn(
-            "flex items-center gap-1 backdrop-blur-md bg-white/90 border border-stone-200/60 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.07)] px-3 py-2",
+            "flex items-center gap-0.5 sm:gap-1 backdrop-blur-md bg-white/90 border border-stone-200/60 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.07)] px-1.5 sm:px-3 py-2",
           )}
         >
           {menuItems.map((item) => (
             <motion.a
-              key={item.labelKey}
+              key={item.id}
               href={item.href}
+              aria-label={t(item.labelKey)}
               className={cn(
-                "flex flex-col items-center justify-center gap-0.5 py-2 px-3 rounded-xl transition-all duration-300 min-w-[52px]",
+                "flex flex-col items-center justify-center gap-0.5 py-2 px-2 sm:px-3 rounded-xl transition-all duration-300 min-w-[48px] sm:min-w-[52px]",
                 active === item.id
                   ? "-translate-y-0.5 text-rose-500 bg-rose-500/5"
                   : "text-stone-400 hover:bg-stone-50/80",
@@ -153,9 +108,7 @@ const BottomBar = () => {
               onClick={(e) => handleMenuClick(e, item.href, item.id)}
             >
               <motion.div
-                animate={{
-                  scale: active === item.id ? 1.1 : 1,
-                }}
+                animate={{ scale: active === item.id ? 1.1 : 1 }}
                 transition={{ duration: DURATION.fast }}
               >
                 <item.icon
@@ -169,14 +122,12 @@ const BottomBar = () => {
               </motion.div>
               <motion.span
                 className={cn(
-                  "text-[10px] font-medium transition-all duration-300 line-clamp-1",
+                  "text-[10px] font-medium transition-all duration-300 line-clamp-1 whitespace-nowrap",
                   active === item.id
                     ? "text-rose-500 font-semibold"
                     : "text-stone-400",
                 )}
-                animate={{
-                  scale: active === item.id ? 1.05 : 1,
-                }}
+                animate={{ scale: active === item.id ? 1.05 : 1 }}
                 transition={{ duration: DURATION.fast }}
               >
                 {t(item.labelKey)}
