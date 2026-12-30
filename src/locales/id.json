@@ -9,17 +9,18 @@
     "event": "Event",
     "location": "Lokasi",
     "gifts": "Hadiah",
-    "wishes": "Harapan"
+    "wishes": "Harapan",
+    "contact": "Hubungi Kami"
   },
   "landing": {
     "saveTheDate": "Catat Tanggal Penting Ini",
     "openInvitation": "Buka Undangan"
   },
   "hero": {
-    "marriageTitle": "InsyaAllah Kami Akan Menikah",
-    "guestGreeting": "Kepada Yth.",
-    "guestSalutation": "Bapak/Ibu/Saudara/i",
-    "guestFallback": "Tamu Undangan",
+    "marriageTitle": "",
+    "guestGreeting": "Kepada",
+    "guestSalutation": "",
+    "guestFallback": "Keluarga dan Sahabat",
     "days": "Hari",
     "hours": "Jam",
     "minutes": "Menit",
@@ -27,7 +28,7 @@
   },
   "events": {
     "saveTheDate": "Catat Tanggal Penting Ini",
-    "title": "Rangkaian Acara Pernikahan",
+    "title": "Jadwal & Lokasi Acara Pernikahan",
     "subtitle": "Kami Mengundang Anda untuk Merayakan Hari Istimewa Sebagai Awal Perjalanan Cinta Kami",
     "addToCalendar": "Tambah ke Kalender",
     "googleCalendar": "Google Calendar",
