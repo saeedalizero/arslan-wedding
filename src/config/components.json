@@ -1,0 +1,148 @@
+{
+  "cards": {
+    "description": "Primary content container",
+    "radius": "rounded-3xl",
+    "padding": "p-6 md:p-8",
+    "border": "border border-stone-200/60",
+    "background": "bg-white",
+    "shadow": "shadow-[0_2px_12px_-4px_rgba(28,25,23,0.08)]",
+    "hoverShadow": "hover:shadow-[0_4px_20px_-4px_rgba(28,25,23,0.1)]"
+  },
+  "tables": {
+    "description": "Data tables wrapper",
+    "radius": "rounded-3xl",
+    "border": "border border-stone-200/70",
+    "background": "bg-white/50 backdrop-blur-sm",
+    "shadow": "shadow-[0_4px_12px_-4px_rgba(28,25,23,0.08)]",
+    "overflow": "overflow-hidden"
+  },
+  "buttons": {
+    "primary": {
+      "radius": "rounded-full",
+      "height": "h-10",
+      "padding": "px-6",
+      "background": "bg-rose-500",
+      "hover": "hover:bg-rose-600",
+      "shadow": "shadow-sm shadow-rose-200",
+      "text": "text-sm font-medium text-white",
+      "active": "active:scale-[0.97]"
+    },
+    "secondary": {
+      "radius": "rounded-full",
+      "height": "h-9",
+      "padding": "px-5",
+      "background": "bg-white",
+      "border": "border border-stone-200",
+      "hover": "hover:bg-stone-50",
+      "text": "text-sm font-medium text-stone-600",
+      "active": "active:scale-[0.97]"
+    },
+    "ghost": {
+      "radius": "rounded-full",
+      "height": "h-10",
+      "padding": "px-5",
+      "background": "transparent",
+      "hover": "hover:bg-stone-100",
+      "text": "text-sm font-medium text-stone-500"
+    },
+    "success": {
+      "radius": "rounded-full",
+      "height": "h-10",
+      "padding": "px-6",
+      "background": "bg-emerald-500",
+      "hover": "hover:bg-emerald-600",
+      "shadow": "shadow-sm shadow-emerald-200",
+      "text": "text-sm font-medium text-white"
+    }
+  },
+  "inputs": {
+    "default": {
+      "radius": "rounded-xl",
+      "height": "h-11",
+      "padding": "px-4",
+      "border": "border border-stone-200/60",
+      "background": "bg-stone-50/50",
+      "focus": "focus:ring-2 focus:ring-rose-500/20 focus:border-rose-300",
+      "text": "text-sm text-stone-900",
+      "placeholder": "placeholder:text-stone-400"
+    }
+  },
+  "badges": {
+    "default": {
+      "radius": "rounded-full",
+      "padding": "px-2 py-0.5",
+      "text": "text-xs font-medium"
+    },
+    "stat": {
+      "radius": "rounded-full",
+      "padding": "px-2 py-0.5",
+      "background": "bg-stone-100",
+      "text": "text-[10px] font-bold uppercase tracking-wider text-stone-600",
+      "border": "border-0"
+    }
+  },
+  "iconContainers": {
+    "small": {
+      "radius": "rounded-lg",
+      "padding": "p-1.5",
+      "size": "w-8 h-8"
+    },
+    "medium": {
+      "radius": "rounded-2xl",
+      "padding": "p-2.5",
+      "size": "w-10 h-10"
+    },
+    "large": {
+      "radius": "rounded-2xl",
+      "padding": "p-3",
+      "size": "w-12 h-12"
+    }
+  },
+  "dropdowns": {
+    "radius": "rounded-3xl",
+    "padding": "p-2",
+    "border": "border border-stone-200/60",
+    "background": "bg-white",
+    "shadow": "shadow-[0_20px_50px_rgba(0,0,0,0.1)]",
+    "itemRadius": "rounded-2xl",
+    "itemPadding": "py-2 px-3"
+  },
+  "navigation": {
+    "mobileBar": {
+      "radius": "rounded-2xl",
+      "padding": "p-2",
+      "border": "border border-white/60",
+      "background": "bg-white",
+      "shadow": "shadow-xl",
+      "position": "fixed bottom-0 left-0 right-0 z-50 px-4 pb-5 pt-2"
+    },
+    "desktopPill": {
+      "radius": "rounded-full",
+      "padding": "p-1",
+      "background": "bg-slate-100",
+      "activeItem": "bg-white text-rose-600 shadow-sm rounded-full"
+    }
+  },
+  "modals": {
+    "radius": "rounded-3xl",
+    "padding": "p-6",
+    "border": "border border-stone-200/60",
+    "background": "bg-white",
+    "shadow": "shadow-xl",
+    "overlay": "bg-black/50 backdrop-blur-sm"
+  },
+  "wizardProgress": {
+    "stepCircle": {
+      "size": "w-10 h-10",
+      "radius": "rounded-full",
+      "active": "bg-rose-500 text-white shadow-[0_0_0_3px_rgba(244,63,94,0.15)]",
+      "completed": "bg-stone-900 text-white",
+      "inactive": "bg-stone-100 text-stone-400"
+    },
+    "connector": {
+      "height": "h-0.5",
+      "background": "bg-stone-200",
+      "activeBackground": "bg-stone-900"
+    }
+  }
+}
