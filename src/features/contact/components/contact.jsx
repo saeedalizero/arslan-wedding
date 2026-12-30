@@ -13,36 +13,58 @@ export default function Contact() {
   if (contacts.length === 0) return null;
 
   return (
-    <section id="contact" className={cn("relative overflow-hidden")}>
-      <div className={cn("container mx-auto px-4 py-20 relative z-10")}>
+    <section id="contact" className={cn("relative overflow-hidden scroll-mt-4")}>
+      <div className={cn("container relative z-10 mx-auto px-4 py-20")}>
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className={cn("max-w-xl mx-auto text-center bg-white rounded-2xl p-8 sm:p-10 shadow-sm border border-gray-100")}
+          className={cn(
+            "mx-auto max-w-3xl text-center",
+            componentStyles.cards.radius,
+            componentStyles.cards.padding,
+            componentStyles.cards.border,
+            componentStyles.cards.background,
+            componentStyles.cards.shadow,
+          )}
         >
-          <div className={cn("w-12 h-12 rounded-full bg-rose-50 flex items-center justify-center mx-auto mb-5")}>
-            <Phone className={cn("w-5 h-5 text-rose-500")} />
+          <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50">
+            <Phone className="h-5 w-5 text-rose-500" />
           </div>
-          <p className={cn("text-rose-500 font-medium mb-2")}>We would love to hear from you</p>
-          <h2 className={cn("text-3xl sm:text-4xl font-serif text-gray-800 mb-3")}>Contact</h2>
-          <p className={cn("text-gray-500 mb-6")}>
+          <p className="mb-2 font-medium text-rose-500">
+            We would love to hear from you
+          </p>
+          <h2 className="mb-3 font-serif text-3xl text-stone-800 sm:text-4xl">
+            Contact
+          </h2>
+          <p className="mb-6 text-stone-500">
             For any questions or assistance, please contact:
           </p>
-          <div className={cn("grid gap-3 sm:grid-cols-2")}>
+          <div className="grid gap-3 sm:grid-cols-2">
             {contacts.map((contact) => (
               <a
                 key={contact.href}
                 href={contact.href}
-                className={cn("flex items-center justify-center gap-2 rounded-xl border border-rose-100 bg-rose-50/50 px-4 py-4 text-gray-700 font-semibold hover:bg-rose-50 transition-colors")}
+                className={cn(
+                  "flex min-h-[76px] items-center justify-center gap-3 rounded-2xl border border-stone-200/70 bg-stone-50/70 px-4 py-4 text-stone-700 transition-colors hover:bg-stone-100",
+                )}
               >
-                <Phone className={cn("w-4 h-4 text-rose-500")} />
-                <span>{contact.display}</span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-rose-500 shadow-sm">
+                  <Phone className="h-4 w-4" />
+                </span>
+                <span className="flex min-w-0 flex-col items-start text-left">
+                  <span className="font-semibold text-stone-800">
+                    {contact.label}
+                  </span>
+                  <span className="text-sm text-stone-500">
+                    {contact.display}
+                  </span>
+                </span>
               </a>
             ))}
           </div>
-          <p className={cn("text-sm text-gray-500 italic mt-7")}>
+          <p className="mt-7 text-sm italic text-stone-500">
             With warm regards, Arslan Ali and family
           </p>
         </motion.div>
