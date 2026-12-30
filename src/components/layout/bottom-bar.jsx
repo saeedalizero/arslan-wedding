@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useConfig } from "@/features/invitation/hooks/use-config";
 import { DURATION, useReducedMotionFlag } from "@/lib/motion";
 import { useTranslation } from "@/lib/i18n";
+import componentStyles from "@/config/components.json";
 
 const baseMenuItems = [
   { icon: Home, labelKey: "nav.home", href: "#home", id: "home" },
@@ -89,7 +90,12 @@ const BottomBar = () => {
         <nav
           aria-label="Main navigation"
           className={cn(
-            "flex items-center gap-0.5 sm:gap-1 backdrop-blur-md bg-white/90 border border-stone-200/60 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.07)] px-1.5 sm:px-3 py-2",
+            "flex items-center gap-0.5 sm:gap-1 backdrop-blur-md px-2",
+            componentStyles.navigation.mobileBar.radius,
+            componentStyles.navigation.mobileBar.padding,
+            componentStyles.navigation.mobileBar.border,
+            componentStyles.navigation.mobileBar.background,
+            componentStyles.navigation.mobileBar.shadow,
           )}
         >
           {menuItems.map((item) => (
