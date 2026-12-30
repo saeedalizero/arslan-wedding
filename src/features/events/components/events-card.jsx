@@ -183,8 +183,10 @@ END:VCALENDAR`;
           <div className={cn("flex items-center space-x-3")}>
             <Clock className={cn("w-5 h-5 text-rose-500")} />
             <span>
-              {eventData.startTime?.substring(0, 5) || eventData.startTime} -{" "}
-              {eventData.endTime?.substring(0, 5) || eventData.endTime}
+              {eventData.displayTime ||
+                (eventData.startTime?.substring(0, 5) || eventData.startTime) +
+                  " - " +
+                  (eventData.endTime?.substring(0, 5) || eventData.endTime)}
             </span>
           </div>
           <div className={cn("flex items-center space-x-3")}>
