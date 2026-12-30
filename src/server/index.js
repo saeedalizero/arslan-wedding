@@ -33,7 +33,7 @@ app.use(
 app.use("*", botOgMiddleware());
 
 app.onError((err, c) => {
-  console.error(\`[Error] \${err.name}: \${err.message}\`);
+  console.error(`[Error] \${err.name}: \${err.message}`);
   if (err instanceof AppError) {
     return c.json(
       { success: false, error: err.message, code: err.code },
@@ -61,13 +61,13 @@ api.get("/:uid/stats", zValidator("param", uidParamSchema), async (c) => {
   try {
     const pool = await getDbClient(c);
     const result = await pool.query(
-      \`SELECT
+      `SELECT
           COUNT(*) FILTER (WHERE attendance = 'ATTENDING') as attending,
           COUNT(*) FILTER (WHERE attendance = 'NOT_ATTENDING') as not_attending,
           COUNT(*) FILTER (WHERE attendance = 'MAYBE') as maybe,
           COUNT(*) as total
        FROM wishes
-       WHERE invitation_uid = $1\`,
+       WHERE invitation_uid = $1`,
       [uid],
     );
     return c.json({ success: true, data: result.rows[0] });

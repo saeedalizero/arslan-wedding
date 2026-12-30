@@ -21,12 +21,12 @@ wishesRoutes.get("/", zValidator("query", wishesQuerySchema), async (c) => {
   if (invitation.rows.length === 0) throw new NotFoundError("Invitation not found");
 
   const result = await pool.query(
-    \`SELECT id, name, message, attendance,
+    `SELECT id, name, message, attendance,
               created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Karachi' as created_at
        FROM wishes
        WHERE invitation_uid = $1 AND is_visible = TRUE
        ORDER BY created_at DESC
-       LIMIT $2 OFFSET $3\`,
+       LIMIT $2 OFFSET $3`,
     [uid, limit, offset],
   );
   const countResult = await pool.query(
@@ -67,11 +67,11 @@ wishesRoutes.post("/", zValidator("json", createWishSchema), async (c) => {
 
   try {
     const result = await pool.query(
-      \`INSERT INTO wishes
+      `INSERT INTO wishes
          (invitation_uid, name, message, attendance, created_at, is_read, is_visible)
        VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP AT TIME ZONE 'UTC', FALSE, FALSE)
        RETURNING id, name, message, attendance, is_read, is_visible,
-                 created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Karachi' as created_at\`,
+                 created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Karachi' as created_at`,
       [uid, name, message, attendance],
     );
     return c.json({ success: true, data: result.rows[0] }, 201);
@@ -116,13 +116,13 @@ wishesRoutes.get("/stats", async (c) => {
   const uid = c.req.param("uid");
   const pool = await getDbClient(c);
   const result = await pool.query(
-    \`SELECT
+    `SELECT
           COUNT(*) FILTER (WHERE attendance = 'ATTENDING') as attending,
           COUNT(*) FILTER (WHERE attendance = 'NOT_ATTENDING') as not_attending,
           COUNT(*) FILTER (WHERE attendance = 'MAYBE') as maybe,
           COUNT(*) as total
        FROM wishes
-       WHERE invitation_uid = $1\`,
+       WHERE invitation_uid = $1`,
     [uid],
   );
   return c.json({ success: true, data: result.rows[0] });
