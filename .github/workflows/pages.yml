@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -64,6 +64,20 @@ jobs:
             done
             echo "Project files (top three levels):"
             find "$APP_ROOT" -maxdepth 3 -type f -not -path '*/node_modules/*' | sed "s#$APP_ROOT/##" | sort | head -n 120
+
+            # Extract the uploaded project into the repository root.
+            # Keep this workflow intact and remove the archive after extraction.
+            rsync -a --exclude='.git/' --exclude='.github/workflows/pages.yml' "$APP_ROOT"/ "$GITHUB_WORKSPACE"/
+            rm -f "$ZIP_FILE"
+            cd "$GITHUB_WORKSPACE"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Extract uploaded wedding website source and remove ZIP archive"
+              git push origin HEAD:main
+            fi
+
             cd "$APP_ROOT"
             if [ -f pnpm-lock.yaml ]; then
               corepack enable
@@ -143,10 +157,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Enable GitHub Pages
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Deploy to GitHub Pages
         id: deployment
