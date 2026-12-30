@@ -58,12 +58,12 @@ const config = {
     ],
     contacts: [
       {
-        label: "Contact 1",
+        label: "Mava",
         display: "+92 321 9056328",
         href: "tel:+923219056328",
       },
       {
-        label: "Contact 2",
+        label: "Ahtisham",
         display: "+92 307 4372762",
         href: "tel:+923074372762",
       },
