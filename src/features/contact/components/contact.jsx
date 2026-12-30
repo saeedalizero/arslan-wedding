@@ -84,17 +84,20 @@ export default function Contact() {
               <motion.a
                 href={contact.href}
                 whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
+                whileTap={{ scale: 0.98 }}
                 className={cn(
-                  "inline-flex min-w-36 items-center justify-center gap-2 border border-rose-200 bg-white text-rose-600 transition-colors hover:border-rose-300 hover:bg-rose-50",
+                  "w-full inline-flex items-center justify-center gap-2 transition-all duration-200",
                   componentStyles.buttons.secondary.radius,
                   componentStyles.buttons.secondary.height,
                   componentStyles.buttons.secondary.padding,
+                  componentStyles.buttons.secondary.background,
+                  componentStyles.buttons.secondary.border,
+                  componentStyles.buttons.secondary.hover,
+                  componentStyles.buttons.secondary.text,
                   componentStyles.buttons.secondary.active,
-                  "text-sm font-medium",
                 )}
               >
-                <Phone className="h-4 w-4" />
+                <Phone className="w-4 h-4 text-rose-500" />
                 Call Now
               </motion.a>
             </motion.div>
