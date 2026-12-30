@@ -1,50 +1,50 @@
-# Sakeenah
+# Arslan Ali — Wedding Invitation
 
-Modern Islamic wedding invitation platform with multi-tenant architecture.
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
 
-![Preview](public/preview.png)
+A personal wedding invitation website for the wedding celebrations of **Arslan Ali**, son of **Muhammad Akram**.
 
+With the blessings of Allah, Arslan Ali warmly invites family and friends to join these joyful celebrations. The **Ansari Family** is acknowledged with heartfelt affection and warmly welcomed to share in the happiness of these special days.
+
+## Wedding celebrations
+
+All events take place from **6:00 PM to 10:00 PM (Pakistan Standard Time, PKT / UTC+5)**.
+
+| Event | Date | Venue | Address | Directions |
+|---|---|---|---|---|
+| **Mehndi** | Thursday, 21 January 2027 | BAAGH-E-NAZZ MARQUEE | PURANA KAHNA, LAHORE, PAKISTAN | [Open in Google Maps](https://maps.app.goo.gl/YzvnWgGpycEZoBoq5) |
+| **Baraat** | Friday, 22 January 2027 | SULTAN MARRIAGE HALL | QAINCHI AMER SIDHU, LAHORE, PAKISTAN | [Open in Google Maps](https://maps.app.goo.gl/YzvnWgGpycEZoBoq5) |
+| **Walima** | Saturday, 23 January 2027 | RAEES PALACE BY SIDDIQUE SONS | Elite Town Near Kahna, Main Lahore–Kasur Road, Lahore, Pakistan | [Open in Google Maps](https://maps.app.goo.gl/WvQw3yNDTdwaAjfq9) |
+
+## Invitation website
+
+**Live website:** [https://saeedalizero.github.io/arslan-wedding/](https://saeedalizero.github.io/arslan-wedding/)
+
+The website includes the wedding invitation, a countdown to the first celebration, the three-event schedule, venue directions, and a contact section. Contact numbers are provided on the website only and are intentionally not listed in this README.
+
+## Run locally
+
+Requirements: Node.js 22 or newer.
+
+```bash
+npm install
+npm run dev
 ```
-bun install && cp .env.example .env
-# edit .env → bun run dev
-docker compose up -d    # or Docker
+
+Create a production build:
+
+```bash
+npm run build
 ```
 
-## Features
+## Built with
 
-- **Guest mgmt** — personalized links, attendance tracking, real-time wishes
-- **Multi-tenant** — one deployment, unlimited weddings, isolated data
-- **UX** — Motion animations, audio, countdown, Google Maps, digital envelope
-
-## Stack
-
-| Layer | Tech | Purpose |
-|-------|------|---------|
-| Runtime | Bun | Package mgmt & server |
-| Frontend | React 19 + Vite | UI & build |
-| Backend | Hono | Edge API framework |
-| Database | PostgreSQL | Multi-tenant storage |
-| Styling | Tailwind CSS v4 | Utility-first |
-| Animation | Motion | Declarative transitions |
-| Deployment | Cloudflare Workers | Global edge |
-
-## Scripts
-
-| Command | Action |
-|---------|--------|
-| `bun run dev` | Client + server concurrently |
-| `bun run dev:client` | Frontend only (Vite) |
-| `bun run dev:server` | Backend only (Hono API) |
-| `bun run build` | Build frontend to `dist/` |
-| `bun run deploy` | Build + deploy to Cloudflare |
-| `bun run generate-links` | Generate guest links |
-| `bun run lint` | ESLint validation |
-
-## Docs
-
-[Getting Started](https://github.com/sakeenah-wedding/template/wiki/Getting-Started) · [Deployment](https://github.com/sakeenah-wedding/template/wiki/Deployment) · [API](https://github.com/sakeenah-wedding/template/wiki/API-Reference) · [Architecture](https://github.com/sakeenah-wedding/template/wiki/Architecture) · [Structure](https://github.com/sakeenah-wedding/template/wiki/Project-Structure) · [Security](https://github.com/sakeenah-wedding/template/wiki/Security) · [Testing](https://github.com/sakeenah-wedding/template/wiki/Testing) · [Links](https://github.com/sakeenah-wedding/template/wiki/Personalized-Links)
+- React 19 and Vite
+- Tailwind CSS
+- Motion animations
+- Lucide icons
+- GitHub Pages for hosting
 
 ---
 
-Apache 2.0 · [@mrofisr](https://github.com/mrofisr) · Built with [Vite](https://vite.dev/), [React](https://react.dev/), [Hono](https://hono.dev/) · Animations by [Motion](https://motion.dev/) · Icons by [Lucide](https://lucide.dev/)
-
+Made with love for the wedding celebrations of Arslan Ali and family.
