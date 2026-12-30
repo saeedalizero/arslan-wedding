@@ -3,8 +3,8 @@ import { Events } from "@/features/events";
 import { Location } from "@/features/location";
 import { Wishes } from "@/features/wishes";
 import { Gifts } from "@/features/gifts";
+import Contact from "@/features/contact/components/contact";
 
-// Main Invitation Content
 export default function MainContent() {
   return (
     <>
@@ -13,6 +13,7 @@ export default function MainContent() {
       <Location />
       <Gifts />
       <Wishes />
+      <Contact />
     </>
   );
 }
