@@ -55,6 +55,9 @@ jobs:
           SITE_ROOT=""
           if [ -n "$APP_ROOT" ]; then
             echo "Found a Node.js app at: $APP_ROOT"
+            node -e "const p=require(process.argv[1]);console.log(JSON.stringify({name:p.name,version:p.version,description:p.description,scripts:p.scripts,dependencies:Object.keys(p.dependencies||{}),devDependencies:Object.keys(p.devDependencies||{})},null,2))" "$APP_ROOT/package.json"
+            echo "Project files (top three levels):"
+            find "$APP_ROOT" -maxdepth 3 -type f -not -path '*/node_modules/*' | sed "s#$APP_ROOT/##" | sort | head -n 120
             cd "$APP_ROOT"
             if [ -f pnpm-lock.yaml ]; then
               corepack enable
@@ -74,7 +77,7 @@ jobs:
               fi
             else
               if [ -f package-lock.json ]; then
-                npm ci || npm install
+                npm ci --legacy-peer-deps || npm install --legacy-peer-deps
               else
                 npm install
               fi
