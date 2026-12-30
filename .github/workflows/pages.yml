@@ -1,15 +1,20 @@
-name: Build and deploy website from ZIP
+name: Build and deploy wedding invitation
 
 on:
   push:
     branches: [main]
     paths:
-      - '**.zip'
-      - '.github/workflows/pages.yml'
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.*"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -21,143 +26,38 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Extract and build uploaded website
-        shell: bash
+      - name: Install dependencies
+        run: npm install --force --legacy-peer-deps --ignore-scripts
+
+      - name: Build website
         run: |
-          set -euo pipefail
-          ZIP_FILE="$(find "$GITHUB_WORKSPACE" -maxdepth 1 -type f -iname '*.zip' -print -quit)"
-          if [ -z "$ZIP_FILE" ]; then
-            echo "::error::No ZIP file was found in the repository root."
-            exit 1
-          fi
+          BASE_PATH="/$(basename "$GITHUB_REPOSITORY")/"
+          npm run build -- --base="$BASE_PATH"
 
-          EXTRACT_DIR="$RUNNER_TEMP/wedding-source"
-          mkdir -p "$EXTRACT_DIR" "$GITHUB_WORKSPACE/_site"
-          unzip -q "$ZIP_FILE" -d "$EXTRACT_DIR"
+      - name: Prepare Pages artifact
+        run: touch dist/.nojekyll
 
-          mapfile -t PACKAGE_FILES < <(find "$EXTRACT_DIR" -type f -name package.json -not -path '*/node_modules/*' | sort)
-          APP_ROOT=""
-          for package_file in "${PACKAGE_FILES[@]}"; do
-            if node -e "const p=require(process.argv[1]);process.exit(p.scripts&&p.scripts.build?0:1)" "$package_file"; then
-              APP_ROOT="$(dirname "$package_file")"
-              break
-            fi
-          done
-
-          SITE_ROOT=""
-          if [ -n "$APP_ROOT" ]; then
-            echo "Found a Node.js app at: $APP_ROOT"
-            node -e "const p=require(process.argv[1]);console.log(JSON.stringify({name:p.name,version:p.version,description:p.description,scripts:p.scripts,dependencies:Object.keys(p.dependencies||{}),devDependencies:Object.keys(p.devDependencies||{})},null,2))" "$APP_ROOT/package.json"
-            for file in README.md index.html vite.config.js src/config/config.js .env.example wrangler.jsonc.example; do
-              if [ -f "$APP_ROOT/$file" ]; then
-                echo "--- $file (first 180 lines) ---"
-                sed -n '1,180p' "$APP_ROOT/$file"
-              fi
-            done
-            echo "Project files (top three levels):"
-            find "$APP_ROOT" -maxdepth 3 -type f -not -path '*/node_modules/*' | sed "s#$APP_ROOT/##" | sort | head -n 120
-
-            # Extract the uploaded project into the repository root.
-            # Keep this workflow intact and remove the archive after extraction.
-            rsync -a --exclude='.git/' --exclude='.github/workflows/pages.yml' "$APP_ROOT"/ "$GITHUB_WORKSPACE"/
-            rm -f "$ZIP_FILE"
-            cd "$GITHUB_WORKSPACE"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            if ! git diff --cached --quiet; then
-              git commit -m "Extract uploaded wedding website source and remove ZIP archive"
-              git push origin HEAD:main
-            fi
-
-            cd "$APP_ROOT"
-            if [ -f pnpm-lock.yaml ]; then
-              corepack enable
-              pnpm install --frozen-lockfile
-              if compgen -G 'vite.config.*' > /dev/null; then
-                pnpm run build -- --base="/${GITHUB_REPOSITORY#*/}/"
-              else
-                pnpm run build
-              fi
-            elif [ -f yarn.lock ]; then
-              corepack enable
-              yarn install --frozen-lockfile
-              if compgen -G 'vite.config.*' > /dev/null; then
-                yarn build --base="/${GITHUB_REPOSITORY#*/}/"
-              else
-                yarn build
-              fi
-            else
-              if [ -f package-lock.json ]; then
-                npm install --force --legacy-peer-deps --ignore-scripts
-              else
-                npm install --force --legacy-peer-deps --ignore-scripts
-              fi
-              if compgen -G 'vite.config.*' > /dev/null; then
-                npm run build -- --base="/${GITHUB_REPOSITORY#*/}/"
-              else
-                npm run build
-              fi
-            fi
-
-            for output_dir in dist build out .output/public; do
-              if [ -f "$APP_ROOT/$output_dir/index.html" ]; then
-                SITE_ROOT="$APP_ROOT/$output_dir"
-                break
-              fi
-            done
-            if [ -z "$SITE_ROOT" ] && [ -d "$APP_ROOT/dist" ]; then
-              FOUND_INDEX="$(find "$APP_ROOT/dist" -type f -name index.html -not -path '*/node_modules/*' -print -quit)"
-              if [ -n "$FOUND_INDEX" ]; then SITE_ROOT="$(dirname "$FOUND_INDEX")"; fi
-            fi
-          fi
-
-          if [ -z "$SITE_ROOT" ]; then
-            if [ -n "$APP_ROOT" ] && [ -f "$APP_ROOT/index.html" ]; then
-              SITE_ROOT="$APP_ROOT"
-            elif [ -n "$APP_ROOT" ] && [ -f "$APP_ROOT/public/index.html" ]; then
-              SITE_ROOT="$APP_ROOT/public"
-            else
-              FOUND_INDEX="$(find "$EXTRACT_DIR" -type f -name index.html -not -path '*/node_modules/*' -not -path '*/.next/*' -print -quit)"
-              if [ -n "$FOUND_INDEX" ]; then SITE_ROOT="$(dirname "$FOUND_INDEX")"; fi
-            fi
-          fi
-
-          if [ -z "$SITE_ROOT" ] || [ ! -f "$SITE_ROOT/index.html" ]; then
-            echo "::error::Could not locate a static index.html or a supported build output in the uploaded ZIP."
-            echo "ZIP contents (first 150 entries):"
-            unzip -l "$ZIP_FILE" | head -n 155
-            exit 1
-          fi
-
-          echo "Publishing website files from: $SITE_ROOT"
-          cp -a "$SITE_ROOT"/. "$GITHUB_WORKSPACE/_site"/
-          touch "$GITHUB_WORKSPACE/_site/.nojekyll"
-          echo "Published file listing:"
-          find "$GITHUB_WORKSPACE/_site" -maxdepth 3 -type f | sort | head -n 100
-          test -s "$GITHUB_WORKSPACE/_site/index.html"
-
-      - name: Upload GitHub Pages artifact
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
 
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Configure GitHub Pages
+      - name: Configure Pages
         uses: actions/configure-pages@v5
 
       - name: Deploy to GitHub Pages
