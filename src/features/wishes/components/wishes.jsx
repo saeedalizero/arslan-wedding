@@ -23,6 +23,7 @@ import { fetchWishes, createWish, checkWishSubmitted } from "@/services/api";
 import { getGuestName } from "@/lib/invitation-storage";
 import { useMotionPreset, staggerContainer, stagger } from "@/lib/motion";
 import { useTranslation } from "@/lib/i18n";
+import componentStyles from "@/config/components.json";
 
 export default function Wishes() {
   const { uid } = useInvitation();
@@ -386,7 +387,11 @@ export default function Wishes() {
                     transition={{ type: "spring", damping: 25, stiffness: 300 }}
                     onClick={(e) => e.stopPropagation()}
                     className={cn(
-                      "bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto",
+                      componentStyles.modals.radius,
+                      componentStyles.modals.border,
+                      componentStyles.modals.background,
+                      componentStyles.modals.shadow,
+                      "max-w-2xl w-full max-h-[80vh] overflow-y-auto",
                     )}
                   >
                     {/* Modal Header */}
@@ -593,10 +598,18 @@ export default function Wishes() {
                         }}
                         disabled={isNameFromInvitation}
                         className={cn(
-                          "w-full px-4 py-2.5 rounded-xl border transition-all duration-200 text-gray-700 placeholder-gray-400",
+                          "w-full transition-all duration-200",
+                          componentStyles.inputs.default.radius,
+                          componentStyles.inputs.default.height,
+                          componentStyles.inputs.default.padding,
+                          componentStyles.inputs.default.border,
+                          componentStyles.inputs.default.background,
+                          componentStyles.inputs.default.focus,
+                          componentStyles.inputs.default.text,
+                          componentStyles.inputs.default.placeholder,
                           isNameFromInvitation
-                            ? "bg-gray-100 border-gray-200 cursor-not-allowed opacity-75"
-                            : "bg-white/50 border-rose-100 focus:border-rose-300 focus:ring focus:ring-rose-200 focus:ring-opacity-50",
+                            ? "bg-stone-100 border-stone-200 cursor-not-allowed opacity-75"
+                            : "",
                         )}
                         required
                       />
@@ -644,7 +657,14 @@ export default function Wishes() {
                         aria-expanded={isOpen}
                         aria-controls="attendance-dropdown"
                         className={cn(
-                          "w-full px-4 py-2.5 rounded-xl bg-white/50 border border-rose-100 focus:border-rose-300 focus:ring focus:ring-rose-200 focus:ring-opacity-50 transition-all duration-200 text-left flex items-center justify-between",
+                          "w-full text-left flex items-center justify-between transition-all duration-200",
+                          componentStyles.inputs.default.radius,
+                          componentStyles.inputs.default.height,
+                          componentStyles.inputs.default.padding,
+                          componentStyles.inputs.default.border,
+                          componentStyles.inputs.default.background,
+                          componentStyles.inputs.default.focus,
+                          componentStyles.inputs.default.text,
                         )}
                       >
                         <span
@@ -675,7 +695,11 @@ export default function Wishes() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
                             className={cn(
-                              "absolute z-10 w-full mt-1 bg-white rounded-xl shadow-lg border border-rose-100 overflow-hidden",
+                              "absolute z-10 w-full mt-1 overflow-hidden",
+                              componentStyles.dropdowns.radius,
+                              componentStyles.dropdowns.border,
+                              componentStyles.dropdowns.background,
+                              componentStyles.dropdowns.shadow,
                             )}
                           >
                             {options.map((option) => (
@@ -690,7 +714,9 @@ export default function Wishes() {
                                   backgroundColor: "rgb(255, 241, 242)",
                                 }}
                                 className={cn(
-                                  "w-full px-4 py-2.5 text-left transition-colors",
+                                  "w-full text-left transition-colors",
+                                  componentStyles.dropdowns.itemRadius,
+                                  componentStyles.dropdowns.itemPadding,
                                   attendance === option.value
                                     ? "bg-rose-50 text-rose-600"
                                     : "text-gray-700 hover:bg-rose-50",
@@ -720,7 +746,13 @@ export default function Wishes() {
                         value={newWish}
                         onChange={(e) => setNewWish(e.target.value)}
                         className={cn(
-                          "w-full h-32 p-4 rounded-xl bg-white/50 border border-rose-100 focus:border-rose-300 focus:ring focus:ring-rose-200 focus:ring-opacity-50 resize-none transition-all duration-200",
+                          "w-full h-32 p-4 resize-none transition-all duration-200",
+                          componentStyles.inputs.default.radius,
+                          componentStyles.inputs.default.border,
+                          componentStyles.inputs.default.background,
+                          componentStyles.inputs.default.focus,
+                          componentStyles.inputs.default.text,
+                          componentStyles.inputs.default.placeholder,
                         )}
                         required
                       />
@@ -737,10 +769,16 @@ export default function Wishes() {
                         scale: createWishMutation.isPending ? 1 : 0.98,
                       }}
                       className={cn(
-                        "w-full flex items-center justify-center space-x-2 px-6 py-3 rounded-xl text-white font-medium transition-all duration-200",
+                        "w-full inline-flex items-center justify-center space-x-2 transition-all duration-200",
+                        componentStyles.buttons.primary.radius,
+                        componentStyles.buttons.primary.height,
+                        componentStyles.buttons.primary.padding,
+                        componentStyles.buttons.primary.shadow,
+                        componentStyles.buttons.primary.text,
+                        componentStyles.buttons.primary.active,
                         createWishMutation.isPending
-                          ? "bg-gray-400 cursor-not-allowed"
-                          : "bg-rose-500 hover:bg-rose-600",
+                          ? "bg-stone-400 cursor-not-allowed"
+                          : componentStyles.buttons.primary.background + " " + componentStyles.buttons.primary.hover,
                       )}
                     >
                       {createWishMutation.isPending ? (
