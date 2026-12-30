@@ -143,7 +143,7 @@ export default function Hero() {
       <section
         id="home"
         className={cn(
-          "min-h-screen flex flex-col items-center justify-center px-4 py-16 sm:py-20 text-center relative overflow-hidden",
+          "min-h-screen flex flex-col items-center justify-center px-4 py-10 sm:py-14 text-center relative overflow-hidden",
         )}
       >
         <motion.div
@@ -152,16 +152,6 @@ export default function Hero() {
           animate="visible"
           className={cn("space-y-6 relative z-10")}
         >
-          <motion.div variants={scaleIn} className={cn("inline-block mx-auto")}>
-            <span
-              className={cn(
-                "px-4 py-1 text-sm bg-rose-50 text-rose-600 rounded-full border border-rose-200",
-              )}
-            >
-              {t("landing.saveTheDate")}
-            </span>
-          </motion.div>
-
           <motion.p
             variants={fade}
             className={cn("font-serif text-xl sm:text-2xl text-rose-600")}
@@ -169,21 +159,17 @@ export default function Hero() {
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </motion.p>
 
-          <div className={cn("space-y-4")}>
-            {t("hero.marriageTitle") && (
-              <motion.p
-                variants={fade}
-                className={cn(
-                  "text-gray-500 font-light italic text-base sm:text-lg",
-                )}
-              >
-                {t("hero.marriageTitle")}
-              </motion.p>
-            )}
+          <div className={cn("space-y-3")}>
+            <motion.p
+              variants={fade}
+              className={cn("text-gray-500 font-light italic text-base sm:text-lg")}
+            >
+              The Wedding Of
+            </motion.p>
             <motion.h2
               variants={scaleIn}
               className={cn(
-                "text-3xl sm:text-5xl font-serif bg-clip-text text-transparent bg-gradient-to-r from-rose-600 to-pink-600",
+                "text-5xl sm:text-6xl font-serif bg-clip-text text-transparent bg-gradient-to-r from-rose-600 to-pink-600 leading-tight",
               )}
             >
               {config.groomName}
@@ -191,8 +177,8 @@ export default function Hero() {
           </div>
 
           {config.parentGroom && (
-            <motion.p variants={fade} className={cn("text-gray-500 text-sm")}>
-              Son of {config.parentGroom}
+            <motion.p variants={fade} className={cn("text-gray-500 text-base sm:text-lg")}>
+              Son of <span className={cn("font-bold text-rose-500")}>{config.parentGroom}</span>
             </motion.p>
           )}
 
