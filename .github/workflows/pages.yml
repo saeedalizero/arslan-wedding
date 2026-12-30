@@ -85,7 +85,7 @@ jobs:
               if [ -f package-lock.json ]; then
                 npm install --force --legacy-peer-deps --ignore-scripts
               else
-                npm install
+                npm install --force --legacy-peer-deps --ignore-scripts
               fi
               if compgen -G 'vite.config.*' > /dev/null; then
                 npm run build -- --base="/${GITHUB_REPOSITORY#*/}/"
