@@ -10,6 +10,7 @@ import {
   useReducedMotionFlag,
 } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import componentStyles from "@/config/components.json";
 
 const LandingPage = ({ onOpenInvitation }) => {
   const config = useConfig(); // Use hook to get config from API or fallback to static
@@ -57,7 +58,13 @@ const LandingPage = ({ onOpenInvitation }) => {
           {/* Card Container */}
           <div
             className={cn(
-              "bg-white p-6 sm:p-8 md:p-10 rounded-2xl border border-stone-200 shadow-xl",
+              componentStyles.cards.radius,
+              componentStyles.cards.padding,
+              componentStyles.cards.border,
+              componentStyles.cards.background,
+              componentStyles.cards.shadow,
+              componentStyles.cards.hoverShadow,
+              "transition-shadow duration-300",
             )}
           >
             <p className={cn("font-serif text-xl text-rose-600 text-center mb-6")}>
@@ -122,7 +129,15 @@ const LandingPage = ({ onOpenInvitation }) => {
                 whileTap={{ scale: 0.98 }}
                 onClick={onOpenInvitation}
                 className={cn(
-                  "group relative w-full bg-rose-500 text-white px-6 py-3 sm:px-8 sm:py-3 rounded-xl font-medium shadow-lg shadow-rose-500/20 hover:bg-rose-600 transition-all duration-200",
+                  "group relative w-full overflow-hidden inline-flex items-center justify-center transition-all duration-200",
+                  componentStyles.buttons.primary.radius,
+                  componentStyles.buttons.primary.height,
+                  componentStyles.buttons.primary.padding,
+                  componentStyles.buttons.primary.background,
+                  componentStyles.buttons.primary.hover,
+                  componentStyles.buttons.primary.shadow,
+                  componentStyles.buttons.primary.text,
+                  componentStyles.buttons.primary.active,
                 )}
               >
                 <span
