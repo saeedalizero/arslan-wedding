@@ -75,8 +75,11 @@ const BottomBar = () => {
       if (!section) return;
 
       setActive(id);
+      // Contact navigation should reveal the closing thank-you footer as well.
       const targetTop =
-        section.getBoundingClientRect().top + window.scrollY - 8;
+        id === "contact"
+          ? document.documentElement.scrollHeight - window.innerHeight
+          : section.getBoundingClientRect().top + window.scrollY - 8;
       window.scrollTo({
         top: Math.max(0, targetTop),
         behavior: reduceMotion ? "auto" : "smooth",
