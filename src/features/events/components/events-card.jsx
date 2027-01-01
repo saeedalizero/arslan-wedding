@@ -40,7 +40,7 @@ const Modal = ({ isOpen, onClose, children }) => {
             animate="visible"
             exit="exit"
             className={cn(
-              "fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[70] w-[90%] max-w-sm",
+              "fixed inset-0 z-[70] flex items-center justify-center p-4 pointer-events-none",
             )}
           >
             <div
@@ -50,7 +50,7 @@ const Modal = ({ isOpen, onClose, children }) => {
                 componentStyles.modals.border,
                 componentStyles.modals.background,
                 componentStyles.modals.shadow,
-                "transform -translate-x-1/2 -translate-y-1/2",
+                "w-full max-w-sm pointer-events-auto",
               )}
             >
               {children}
