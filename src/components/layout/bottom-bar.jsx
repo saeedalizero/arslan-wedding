@@ -5,7 +5,6 @@ import {
   Home,
   CalendarHeart,
   Gift,
-  MessageCircleHeart,
   Phone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -23,12 +22,6 @@ const baseMenuItems = [
     href: "#gifts",
     id: "gifts",
     requiresBanks: true,
-  },
-  {
-    icon: MessageCircleHeart,
-    labelKey: "nav.wishes",
-    href: "#wishes",
-    id: "wishes",
   },
   { icon: Phone, labelKey: "nav.contact", href: "#contact", id: "contact" },
 ];
